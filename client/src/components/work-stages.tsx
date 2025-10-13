@@ -105,7 +105,7 @@ export function WorkStages() {
                   data-testid={`stage-${stage.number}`}
                 >
                 {/* Card */}
-                <div className="h-full p-6 md:p-8 rounded-lg bg-background border border-border hover-elevate transition-all duration-300">
+                <div className="h-full min-h-[320px] md:min-h-[340px] flex flex-col p-6 md:p-8 rounded-lg bg-background border border-border hover-elevate transition-all duration-300">
                   {/* Number Badge */}
                   <div className="inline-flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full gradient-primary mb-4 md:mb-6">
                     <span className="text-xl md:text-2xl font-heading font-bold text-primary-foreground">
@@ -119,12 +119,14 @@ export function WorkStages() {
                   </div>
 
                   {/* Content */}
-                  <h3 className="font-heading font-semibold text-lg md:text-xl mb-2">
-                    {t(stage.titleRu, stage.titleEn)}
-                  </h3>
-                  <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                    {t(stage.descRu, stage.descEn)}
-                  </p>
+                  <div className="flex-1">
+                    <h3 className="font-heading font-semibold text-lg md:text-xl mb-2">
+                      {t(stage.titleRu, stage.titleEn)}
+                    </h3>
+                    <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+                      {t(stage.descRu, stage.descEn)}
+                    </p>
+                  </div>
                 </div>
 
                 {/* Connector Line (hidden on mobile) */}

@@ -51,23 +51,50 @@ export function CollectionModal({ collection, isOpen, onClose }: CollectionModal
             
             {collection.images.length > 1 && (
               <>
+                {/* Mobile Navigation - Top Right Corner */}
+                <div className="absolute top-3 right-3 flex flex-col gap-2 md:hidden">
+                  <div className="rounded-md bg-black/40 backdrop-blur-sm">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={prevImage}
+                      aria-label={language === 'ru' ? 'Предыдущее изображение' : 'Previous image'}
+                      data-testid="button-prev-image"
+                    >
+                      <ChevronLeft className="h-5 w-5 text-white" aria-hidden="true" />
+                    </Button>
+                  </div>
+                  <div className="rounded-md bg-black/40 backdrop-blur-sm">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={nextImage}
+                      aria-label={language === 'ru' ? 'Следующее изображение' : 'Next image'}
+                      data-testid="button-next-image"
+                    >
+                      <ChevronRight className="h-5 w-5 text-white" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Desktop Navigation - Sides */}
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity h-12 w-12"
+                  className="hidden md:block absolute left-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity h-12 w-12"
                   onClick={prevImage}
                   aria-label={language === 'ru' ? 'Предыдущее изображение' : 'Previous image'}
-                  data-testid="button-prev-image"
+                  data-testid="button-prev-image-desktop"
                 >
                   <ChevronLeft className="h-6 w-6" aria-hidden="true" />
                 </Button>
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity h-12 w-12"
+                  className="hidden md:block absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity h-12 w-12"
                   onClick={nextImage}
                   aria-label={language === 'ru' ? 'Следующее изображение' : 'Next image'}
-                  data-testid="button-next-image"
+                  data-testid="button-next-image-desktop"
                 >
                   <ChevronRight className="h-6 w-6" aria-hidden="true" />
                 </Button>
