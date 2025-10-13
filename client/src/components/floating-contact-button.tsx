@@ -12,18 +12,21 @@ export function FloatingContactButton() {
     {
       icon: SiTelegram,
       label: 'Telegram',
+      testId: 'telegram',
       href: 'https://t.me/batyr',
       color: 'from-blue-500 to-blue-600',
     },
     {
       icon: SiWhatsapp,
       label: 'WhatsApp',
+      testId: 'whatsapp',
       href: 'https://wa.me/1234567890',
       color: 'from-green-500 to-green-600',
     },
     {
       icon: Phone,
       label: t('Позвонить', 'Call'),
+      testId: 'call',
       href: 'tel:+1234567890',
       color: 'from-purple-500 to-purple-600',
     },
@@ -49,7 +52,7 @@ export function FloatingContactButton() {
                 animation: isOpen ? `slide-in-right 0.3s ease-out ${index * 0.1}s both` : 'none'
               }}
               aria-label={option.label}
-              data-testid={`button-contact-${option.label.toLowerCase()}`}
+              data-testid={`button-contact-${option.testId}`}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />
             </Button>
