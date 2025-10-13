@@ -5,6 +5,8 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { requireAuth } from "./middleware/auth";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import multer from "multer";
+import { randomUUID } from "crypto";
 import { 
   insertCollectionSchema, 
   insertCatalogRequestSchema, 
@@ -448,6 +450,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error getting upload URL:", error);
       res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  // Simple image upload endpoint with multer
+  const upload = multer({ 
+    storage: multer.memoryStorage(),
+    limits: { 
+      fileSize: 10 * 1024 * 1024 // 10MB limit
+    },
+    fileFilter: (req, file, cb) => {
+      if (file.mimetype.startsWith('image/')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Only image files are allowed'));
+      }
+    }
+  });
+
+  app.post("/api/admin/upload-image", requireAuth, upload.single('image'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      const paths = objectStorageService.getPublicObjectSearchPaths();
+      
+      if (paths.length === 0) {
+        throw new Error("No public object search paths configured");
+      }
+      
+      const uploadPath = paths[0];
+      const fileExt = req.file.originalname.split('.').pop() || 'jpg';
+      const objectId = `${randomUUID()}.${fileExt}`;
+      const fullPath = `${uploadPath}/uploads/${objectId}`;
+      
+      // Parse bucket and object name
+      const pathParts = fullPath.split("/");
+      const bucketName = pathParts[1];
+      const objectName = pathParts.slice(2).join("/");
+      
+      // Upload file to object storage
+      const bucket = require('./objectStorage').objectStorageClient.bucket(bucketName);
+      const file = bucket.file(objectName);
+      
+      await file.save(req.file.buffer, {
+        metadata: {
+          contentType: req.file.mimetype,
+        },
+      });
+      
+      // Return public path
+      const publicPath = `/public-objects/uploads/${objectId}`;
+      res.json({ publicPath });
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      res.status(500).json({ error: "Failed to upload image" });
     }
   });
 

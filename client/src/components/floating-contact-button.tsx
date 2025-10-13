@@ -60,7 +60,7 @@ export function FloatingContactButton() {
             <Button
               key={option.label}
               size="icon"
-              className={`bg-gradient-to-r ${option.color} text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 h-12 w-12 rounded-full`}
+              className={`bg-gradient-to-r ${option.color} text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 h-20 w-20 rounded-full`}
               onClick={() => window.open(option.href, "_blank")}
               style={{
                 animation: isOpen
@@ -70,7 +70,7 @@ export function FloatingContactButton() {
               aria-label={option.label}
               data-testid={`button-contact-${option.testId}`}
             >
-              <Icon className="h-5 w-5" aria-hidden="true" />
+              <Icon className="h-15 w-15" aria-hidden="true" />
             </Button>
           );
         })}
@@ -94,9 +94,9 @@ export function FloatingContactButton() {
         data-testid="button-toggle-contacts"
       >
         {isOpen ? (
-          <X className="h-6 w-6" aria-hidden="true" />
+          <X className="h-5 w-5" aria-hidden="true" />
         ) : (
-          <MessageCircle className="h-6 w-6" aria-hidden="true" />
+          <MessageCircle className="h-5 w-5" aria-hidden="true" />
         )}
       </Button>
 

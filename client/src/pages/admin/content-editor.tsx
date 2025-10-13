@@ -322,20 +322,13 @@ export default function ContentEditor() {
 
                               {form.watch(`${basePath}.backgroundType`) === 'image' && (
                                 <div className="space-y-2">
-                                  <Label>URL изображения</Label>
-                                  <div className="flex gap-2">
-                                    <Input
-                                      {...form.register(`${basePath}.backgroundImage`)}
-                                      placeholder="https://example.com/image.jpg"
-                                      data-testid={`input-${element.key}-bgimage`}
-                                    />
-                                    <ImageUploader
-                                      onUploadComplete={(url) => form.setValue(`${basePath}.backgroundImage`, url)}
-                                      buttonText=""
-                                      buttonVariant="outline"
-                                      className="shrink-0"
-                                    />
-                                  </div>
+                                  <Label>Изображение фона</Label>
+                                  <ImageUploader
+                                    onUploadComplete={(url) => form.setValue(`${basePath}.backgroundImage`, url)}
+                                    buttonText="Загрузить изображение"
+                                    buttonVariant="outline"
+                                    currentImage={form.watch(`${basePath}.backgroundImage`)}
+                                  />
                                 </div>
                               )}
 

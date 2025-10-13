@@ -327,20 +327,11 @@ function HeroSectionEditor({
               {formData.backgroundType === 'image' && (
                 <div className="space-y-2">
                   <Label>Background Image</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      value={formData.backgroundImage || ''}
-                      onChange={(e) => setFormData({ ...formData, backgroundImage: e.target.value })}
-                      placeholder="/path/to/image.jpg"
-                    />
-                    <ImageUploader
-                      onUploadComplete={handleImageUpload}
-                      buttonText="Upload"
-                    />
-                  </div>
-                  {formData.backgroundImage && (
-                    <img src={formData.backgroundImage} alt="Preview" className="w-full h-32 object-cover rounded" />
-                  )}
+                  <ImageUploader
+                    onUploadComplete={handleImageUpload}
+                    buttonText="Загрузить изображение"
+                    currentImage={formData.backgroundImage || undefined}
+                  />
                 </div>
               )}
             </div>

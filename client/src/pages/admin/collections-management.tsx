@@ -23,8 +23,9 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Loader2, X } from 'lucide-react';
 import type { Collection } from '@shared/schema';
+import { ImageUploader } from '@/components/ImageUploader';
 
 export default function CollectionsManagement() {
   const { toast } = useToast();
@@ -32,6 +33,8 @@ export default function CollectionsManagement() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [deleteCollectionId, setDeleteCollectionId] = useState<string | null>(null);
   const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
+  const [newCollectionImages, setNewCollectionImages] = useState<string[]>([]);
+  const [editCollectionImages, setEditCollectionImages] = useState<string[]>([]);
 
   const { data: collections, isLoading } = useQuery<Collection[]>({
     queryKey: ['/api/admin/collections'],
@@ -101,14 +104,13 @@ export default function CollectionsManagement() {
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const images = formData.get('images')?.toString().split('\n').filter(Boolean) || [];
 
     createMutation.mutate({
       nameEn: formData.get('nameEn') as string,
       nameRu: formData.get('nameRu') as string,
       descriptionEn: formData.get('descriptionEn') as string,
       descriptionRu: formData.get('descriptionRu') as string,
-      images,
+      images: newCollectionImages,
       isActive: true,
     });
   };
@@ -118,7 +120,6 @@ export default function CollectionsManagement() {
     if (!editingCollection) return;
 
     const formData = new FormData(e.currentTarget);
-    const images = formData.get('images')?.toString().split('\n').filter(Boolean) || [];
 
     updateMutation.mutate({
       id: editingCollection.id,
@@ -127,9 +128,42 @@ export default function CollectionsManagement() {
         nameRu: formData.get('nameRu') as string,
         descriptionEn: formData.get('descriptionEn') as string,
         descriptionRu: formData.get('descriptionRu') as string,
-        images,
+        images: editCollectionImages,
       },
     });
+  };
+
+  const handleAddImage = (url: string, isEdit: boolean = false) => {
+    if (isEdit) {
+      setEditCollectionImages([...editCollectionImages, url]);
+    } else {
+      setNewCollectionImages([...newCollectionImages, url]);
+    }
+  };
+
+  const handleRemoveImage = (index: number, isEdit: boolean = false) => {
+    if (isEdit) {
+      setEditCollectionImages(editCollectionImages.filter((_, i) => i !== index));
+    } else {
+      setNewCollectionImages(newCollectionImages.filter((_, i) => i !== index));
+    }
+  };
+
+  const openEditDialog = (collection: Collection) => {
+    setEditingCollection(collection);
+    setEditCollectionImages(collection.images || []);
+    setIsEditDialogOpen(true);
+  };
+
+  const closeAddDialog = () => {
+    setIsAddDialogOpen(false);
+    setNewCollectionImages([]);
+  };
+
+  const closeEditDialog = () => {
+    setIsEditDialogOpen(false);
+    setEditingCollection(null);
+    setEditCollectionImages([]);
   };
 
   if (isLoading) {
@@ -149,7 +183,7 @@ export default function CollectionsManagement() {
           </h2>
           <p className="text-muted-foreground">Управляйте вашими коллекциями блузок</p>
         </div>
-        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+        <Dialog open={isAddDialogOpen} onOpenChange={(open) => { if (!open) closeAddDialog(); }}>
           <DialogTrigger asChild>
             <Button data-testid="button-add-collection">
               <Plus className="mr-2 h-4 w-4" />
@@ -198,22 +232,33 @@ export default function CollectionsManagement() {
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="images" className="text-sm font-medium">
-                  Изображения (один URL на строку)
-                </label>
-                <Textarea
-                  id="images"
-                  name="images"
-                  placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
-                  rows={5}
-                  data-testid="input-images"
-                />
+                <label className="text-sm font-medium">Изображения</label>
+                <div className="space-y-2">
+                  {newCollectionImages.map((url, index) => (
+                    <div key={index} className="flex items-start gap-2">
+                      <img src={url} alt={`Image ${index + 1}`} className="w-20 h-20 object-cover rounded border" />
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => handleRemoveImage(index, false)}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  <ImageUploader
+                    onUploadComplete={(url) => handleAddImage(url, false)}
+                    buttonText={newCollectionImages.length === 0 ? "Загрузить первое изображение" : "Добавить еще изображение"}
+                    buttonVariant="outline"
+                  />
+                </div>
               </div>
               <div className="flex justify-end gap-2">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setIsAddDialogOpen(false)}
+                  onClick={closeAddDialog}
                   data-testid="button-cancel"
                 >
                   Отмена
@@ -257,10 +302,7 @@ export default function CollectionsManagement() {
                     variant="outline"
                     size="sm"
                     className="flex-1"
-                    onClick={() => {
-                      setEditingCollection(collection);
-                      setIsEditDialogOpen(true);
-                    }}
+                    onClick={() => openEditDialog(collection)}
                     data-testid={`button-edit-${collection.id}`}
                   >
                     <Edit className="mr-2 h-3 w-3" />
@@ -284,7 +326,7 @@ export default function CollectionsManagement() {
       )}
 
       {/* Edit Dialog */}
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+      <Dialog open={isEditDialogOpen} onOpenChange={(open) => { if (!open) closeEditDialog(); }}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Редактировать коллекцию</DialogTitle>
@@ -342,25 +384,33 @@ export default function CollectionsManagement() {
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="edit-images" className="text-sm font-medium">
-                  Изображения (один URL на строку)
-                </label>
-                <Textarea
-                  id="edit-images"
-                  name="images"
-                  defaultValue={editingCollection.images?.join('\n') || ''}
-                  rows={5}
-                  data-testid="input-edit-images"
-                />
+                <label className="text-sm font-medium">Изображения</label>
+                <div className="space-y-2">
+                  {editCollectionImages.map((url, index) => (
+                    <div key={index} className="flex items-start gap-2">
+                      <img src={url} alt={`Image ${index + 1}`} className="w-20 h-20 object-cover rounded border" />
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => handleRemoveImage(index, true)}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  <ImageUploader
+                    onUploadComplete={(url) => handleAddImage(url, true)}
+                    buttonText={editCollectionImages.length === 0 ? "Загрузить первое изображение" : "Добавить еще изображение"}
+                    buttonVariant="outline"
+                  />
+                </div>
               </div>
               <div className="flex justify-end gap-2">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => {
-                    setIsEditDialogOpen(false);
-                    setEditingCollection(null);
-                  }}
+                  onClick={closeEditDialog}
                   data-testid="button-edit-cancel"
                 >
                   Отмена
