@@ -6,6 +6,7 @@ import { WhyUs } from '@/components/why-us';
 import { Production } from '@/components/production';
 import { ContactForm } from '@/components/contact-form';
 import { Footer } from '@/components/footer';
+import { FloatingContactButton } from '@/components/floating-contact-button';
 
 export default function Home() {
   return (
@@ -13,13 +14,14 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <CollectionsSection />
-        <WorkStages />
-        <WhyUs />
         <Production />
+        <CollectionsSection />
+        <WhyUs />
+        <WorkStages />
         <ContactForm />
       </main>
       <Footer />
+      <FloatingContactButton />
     </div>
   );
 }

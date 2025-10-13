@@ -1,5 +1,6 @@
 import { Award, Clock, Users, Shield } from 'lucide-react';
 import { useLanguage } from './language-provider';
+import { ScrollAnimation } from './scroll-animation';
 
 export function WhyUs() {
   const { t } = useLanguage();
@@ -36,64 +37,55 @@ export function WhyUs() {
   ];
 
   return (
-    <section id="about" className="py-16 md:py-24 lg:py-32">
+    <section id="why-us" className="py-16 md:py-24 lg:py-32">
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center mb-12 md:mb-16 space-y-4">
-          <h2 className="text-4xl md:text-5xl font-heading font-bold" data-testid="heading-why-us">
-            {t('Почему выбирают нас?', 'Why Choose Us?')}
-          </h2>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-            {t(
-              'Batyr — это сочетание опыта, качества и индивидуального подхода к каждому клиенту',
-              'Batyr is a combination of experience, quality and individual approach to each client'
-            )}
-          </p>
-        </div>
+        <ScrollAnimation animation="fade-up">
+          <div className="text-center mb-12 md:mb-16 space-y-4">
+            <h2 className="text-4xl md:text-5xl font-heading font-bold" data-testid="heading-why-us">
+              {t('Почему выбирают нас?', 'Why Choose Us?')}
+            </h2>
+            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+              {t(
+                'Batyr — это сочетание опыта, качества и индивидуального подхода к каждому клиенту',
+                'Batyr is a combination of experience, quality and individual approach to each client'
+              )}
+            </p>
+          </div>
+        </ScrollAnimation>
 
         {/* Benefits Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
           {benefits.map((benefit, index) => {
             const Icon = benefit.icon;
             return (
-              <div
-                key={index}
-                className="text-center group"
-                data-testid={`benefit-${index}`}
-                style={{ 
-                  animation: `scale-in 0.5s ease-out ${index * 0.1}s both` 
-                }}
+              <ScrollAnimation 
+                key={index} 
+                animation="scale" 
+                delay={index * 100}
               >
-                {/* Icon Container */}
-                <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-full gradient-accent mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <Icon className="h-8 w-8 md:h-10 md:w-10 text-primary-foreground" />
-                </div>
+                <div
+                  className="text-center group"
+                  data-testid={`benefit-${index}`}
+                >
+                  {/* Icon Container */}
+                  <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-full gradient-accent mb-6 group-hover:scale-110 transition-transform duration-300">
+                    <Icon className="h-8 w-8 md:h-10 md:w-10 text-primary-foreground" />
+                  </div>
 
-                {/* Content */}
-                <h3 className="font-heading font-semibold text-xl md:text-2xl mb-3">
-                  {t(benefit.titleRu, benefit.titleEn)}
-                </h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  {t(benefit.descRu, benefit.descEn)}
-                </p>
-              </div>
+                  {/* Content */}
+                  <h3 className="font-heading font-semibold text-xl md:text-2xl mb-3">
+                    {t(benefit.titleRu, benefit.titleEn)}
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {t(benefit.descRu, benefit.descEn)}
+                  </p>
+                </div>
+              </ScrollAnimation>
             );
           })}
         </div>
       </div>
-
-      <style>{`
-        @keyframes scale-in {
-          from {
-            opacity: 0;
-            transform: scale(0.8);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-      `}</style>
     </section>
   );
 }

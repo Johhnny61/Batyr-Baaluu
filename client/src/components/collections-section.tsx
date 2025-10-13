@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CollectionCard } from './collection-card';
 import { LoadingSpinner } from './loading-spinner';
 import { useLanguage } from './language-provider';
+import { ScrollAnimation } from './scroll-animation';
 import { CollectionModal } from './collection-modal';
 import blouse1 from '@assets/stock_images/luxury_women_blouses_def27ad1.jpg';
 import blouse2 from '@assets/stock_images/luxury_women_blouses_6a05596d.jpg';
@@ -64,26 +65,27 @@ export function CollectionsSection() {
       <section id="collections" className="py-16 md:py-24 lg:py-32">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           {/* Section Header */}
-          <div className="text-center mb-12 md:mb-16 space-y-4">
-            <h2 className="text-4xl md:text-5xl font-heading font-bold" data-testid="heading-collections">
-              {t('Наши коллекции', 'Our Collections')}
-            </h2>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-              {t(
-                'Изысканные блузки, созданные с вниманием к деталям',
-                'Exquisite blouses created with attention to detail'
-              )}
-            </p>
-          </div>
+          <ScrollAnimation animation="fade-up">
+            <div className="text-center mb-12 md:mb-16 space-y-4">
+              <h2 className="text-4xl md:text-5xl font-heading font-bold" data-testid="heading-collections">
+                {t('Наши коллекции', 'Our Collections')}
+              </h2>
+              <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+                {t(
+                  'Изысканные блузки, созданные с вниманием к деталям',
+                  'Exquisite blouses created with attention to detail'
+                )}
+              </p>
+            </div>
+          </ScrollAnimation>
 
           {/* Collections Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
             {mockCollections.map((collection, index) => (
-              <div
+              <ScrollAnimation 
                 key={collection.id}
-                style={{ 
-                  animation: `fade-in-scale 0.5s ease-out ${index * 0.1}s both` 
-                }}
+                animation="scale"
+                delay={index * 100}
               >
                 <CollectionCard
                   id={collection.id}
@@ -93,23 +95,10 @@ export function CollectionsSection() {
                   language={language}
                   onClick={() => setSelectedCollection(collection)}
                 />
-              </div>
+              </ScrollAnimation>
             ))}
           </div>
         </div>
-
-        <style>{`
-          @keyframes fade-in-scale {
-            from {
-              opacity: 0;
-              transform: scale(0.9);
-            }
-            to {
-              opacity: 1;
-              transform: scale(1);
-            }
-          }
-        `}</style>
       </section>
 
       {/* Collection Modal */}

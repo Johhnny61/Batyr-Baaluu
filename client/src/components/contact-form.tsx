@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Send } from 'lucide-react';
+import { Send, Mail, Phone, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
+import { Card } from '@/components/ui/card';
 import { useLanguage } from './language-provider';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollAnimation } from './scroll-animation';
 
 export function ContactForm() {
   const { t } = useLanguage();
@@ -41,103 +42,178 @@ export function ContactForm() {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const contactInfo = [
+    {
+      icon: Phone,
+      title: t('Телефон', 'Phone'),
+      value: '+7 (___) ___-__-__',
+      href: 'tel:+1234567890',
+    },
+    {
+      icon: Mail,
+      title: 'Email',
+      value: 'info@batyr.com',
+      href: 'mailto:info@batyr.com',
+    },
+    {
+      icon: MapPin,
+      title: t('Адрес', 'Address'),
+      value: t('Адрес производства', 'Production address'),
+      href: '#',
+    },
+  ];
+
   return (
-    <section id="contact" className="py-16 md:py-24 lg:py-32">
-      <div className="max-w-4xl mx-auto px-4 md:px-6 lg:px-8">
+    <section id="contact" className="py-16 md:py-24 lg:py-32 bg-gradient-to-br from-background via-card to-background relative overflow-hidden">
+      {/* Decorative Elements */}
+      <div className="absolute top-20 -left-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
+      <div className="absolute bottom-20 -right-20 w-96 h-96 bg-chart-2/10 rounded-full blur-3xl" />
+      
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative">
         {/* Section Header */}
-        <div className="text-center mb-12 md:mb-16 space-y-4">
-          <h2 className="text-4xl md:text-5xl font-heading font-bold" data-testid="heading-contact">
-            {t('Свяжитесь с нами', 'Contact Us')}
-          </h2>
-          <p className="text-lg md:text-xl text-muted-foreground">
-            {t(
-              'Готовы начать сотрудничество? Напишите нам!',
-              'Ready to start cooperation? Write to us!'
-            )}
-          </p>
-        </div>
-
-        {/* Contact Form */}
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="name">{t('Имя', 'Name')} *</Label>
-              <Input
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-                placeholder={t('Ваше имя', 'Your name')}
-                data-testid="input-name"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="phone">{t('Телефон', 'Phone')} *</Label>
-              <Input
-                id="phone"
-                name="phone"
-                type="tel"
-                value={formData.phone}
-                onChange={handleChange}
-                required
-                placeholder="+7 (___) ___-__-__"
-                data-testid="input-phone"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="email">{t('Email', 'Email')} *</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              placeholder="example@email.com"
-              data-testid="input-email"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="message">{t('Сообщение', 'Message')}</Label>
-            <Textarea
-              id="message"
-              name="message"
-              value={formData.message}
-              onChange={handleChange}
-              rows={6}
-              placeholder={t(
-                'Расскажите о вашем проекте...',
-                'Tell us about your project...'
+        <ScrollAnimation animation="fade-up">
+          <div className="text-center mb-12 md:mb-16 space-y-4">
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold" data-testid="heading-contact">
+              <span className="gradient-text-primary">{t('Свяжитесь', 'Contact')}</span>{' '}
+              {t('с нами', 'Us')}
+            </h2>
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+              {t(
+                'Готовы начать сотрудничество? Напишите нам, и мы ответим в ближайшее время!',
+                'Ready to start cooperation? Write to us and we will respond shortly!'
               )}
-              data-testid="input-message"
-            />
+            </p>
+          </div>
+        </ScrollAnimation>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+          {/* Contact Information Cards */}
+          <div className="lg:col-span-1 space-y-6">
+            {contactInfo.map((info, index) => {
+              const Icon = info.icon;
+              return (
+                <ScrollAnimation key={index} animation="fade-right" delay={index * 100}>
+                  <Card className="p-6 hover-elevate transition-all duration-300">
+                    <div className="flex items-start gap-4">
+                      <div className="flex-shrink-0 w-12 h-12 rounded-lg gradient-accent flex items-center justify-center">
+                        <Icon className="h-6 w-6 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-heading font-semibold text-lg mb-1">{info.title}</h3>
+                        <a
+                          href={info.href}
+                          className="text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          {info.value}
+                        </a>
+                      </div>
+                    </div>
+                  </Card>
+                </ScrollAnimation>
+              );
+            })}
           </div>
 
-          <Button
-            type="submit"
-            size="lg"
-            className="w-full md:w-auto gradient-primary px-12"
-            disabled={isSubmitting}
-            data-testid="button-submit-contact"
-          >
-            {isSubmitting ? (
-              <>
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent mr-2" />
-                {t('Отправка...', 'Sending...')}
-              </>
-            ) : (
-              <>
-                {t('Отправить', 'Send')}
-                <Send className="ml-2 h-5 w-5" />
-              </>
-            )}
-          </Button>
-        </form>
+          {/* Contact Form */}
+          <div className="lg:col-span-2">
+            <ScrollAnimation animation="fade-left">
+              <Card className="p-6 md:p-8 lg:p-10">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium" htmlFor="name">
+                        {t('Ваше имя', 'Your name')} *
+                      </label>
+                      <Input
+                        id="name"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        required
+                        placeholder={t('Иван Иванов', 'John Doe')}
+                        className="h-12"
+                        data-testid="input-name"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium" htmlFor="phone">
+                        {t('Телефон', 'Phone')} *
+                      </label>
+                      <Input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        required
+                        placeholder="+7 (___) ___-__-__"
+                        className="h-12"
+                        data-testid="input-phone"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium" htmlFor="email">
+                      Email *
+                    </label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      placeholder="example@email.com"
+                      className="h-12"
+                      data-testid="input-email"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium" htmlFor="message">
+                      {t('Ваше сообщение', 'Your message')}
+                    </label>
+                    <Textarea
+                      id="message"
+                      name="message"
+                      value={formData.message}
+                      onChange={handleChange}
+                      rows={6}
+                      placeholder={t(
+                        'Расскажите о вашем проекте или задайте вопрос...',
+                        'Tell us about your project or ask a question...'
+                      )}
+                      className="resize-none"
+                      data-testid="input-message"
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full gradient-primary text-lg h-14 group"
+                    disabled={isSubmitting}
+                    data-testid="button-submit-contact"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent mr-2" />
+                        {t('Отправка...', 'Sending...')}
+                      </>
+                    ) : (
+                      <>
+                        {t('Отправить сообщение', 'Send Message')}
+                        <Send className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </Card>
+            </ScrollAnimation>
+          </div>
+        </div>
       </div>
     </section>
   );

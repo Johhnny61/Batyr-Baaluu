@@ -365,4 +365,101 @@
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
+
+  /* Scroll animations */
+  .scroll-animation {
+    opacity: 0;
+  }
+
+  .scroll-animation.animate-in {
+    animation: var(--animation) 0.8s ease-out forwards;
+  }
+
+  .scroll-fade-up {
+    --animation: scroll-fade-up;
+  }
+
+  .scroll-fade-down {
+    --animation: scroll-fade-down;
+  }
+
+  .scroll-fade-left {
+    --animation: scroll-fade-left;
+  }
+
+  .scroll-fade-right {
+    --animation: scroll-fade-right;
+  }
+
+  .scroll-scale {
+    --animation: scroll-scale;
+  }
+
+  .scroll-fade {
+    --animation: scroll-fade;
+  }
+
+  @keyframes scroll-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scroll-fade-down {
+    from {
+      opacity: 0;
+      transform: translateY(-40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scroll-fade-left {
+    from {
+      opacity: 0;
+      transform: translateX(-40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes scroll-fade-right {
+    from {
+      opacity: 0;
+      transform: translateX(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes scroll-scale {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes scroll-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }

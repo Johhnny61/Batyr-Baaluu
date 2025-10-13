@@ -1,5 +1,6 @@
 import { Camera, Ruler, Scissors, Package, ShoppingBag, Factory, CheckCircle, Truck } from 'lucide-react';
 import { useLanguage } from './language-provider';
+import { ScrollAnimation } from './scroll-animation';
 
 export function WorkStages() {
   const { t } = useLanguage();
@@ -75,31 +76,34 @@ export function WorkStages() {
     <section id="stages" className="py-16 md:py-24 lg:py-32 bg-card">
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center mb-12 md:mb-16 space-y-4">
-          <h2 className="text-4xl md:text-5xl font-heading font-bold" data-testid="heading-work-stages">
-            {t('Этапы работы', 'Work Stages')}
-          </h2>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-            {t(
-              'От идеи до готового изделия — проверенный процесс',
-              'From idea to finished product — a proven process'
-            )}
-          </p>
-        </div>
+        <ScrollAnimation animation="fade-up">
+          <div className="text-center mb-12 md:mb-16 space-y-4">
+            <h2 className="text-4xl md:text-5xl font-heading font-bold" data-testid="heading-work-stages">
+              {t('Этапы работы', 'Work Stages')}
+            </h2>
+            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+              {t(
+                'От идеи до готового изделия — проверенный процесс',
+                'From idea to finished product — a proven process'
+              )}
+            </p>
+          </div>
+        </ScrollAnimation>
 
         {/* Stages Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
           {stages.map((stage, index) => {
             const Icon = stage.icon;
             return (
-              <div
+              <ScrollAnimation 
                 key={stage.number}
-                className="relative group"
-                data-testid={`stage-${stage.number}`}
-                style={{ 
-                  animation: `fade-in-up 0.6s ease-out ${index * 0.1}s both` 
-                }}
+                animation="fade-up"
+                delay={index * 100}
               >
+                <div
+                  className="relative group"
+                  data-testid={`stage-${stage.number}`}
+                >
                 {/* Card */}
                 <div className="h-full p-6 md:p-8 rounded-lg bg-background border border-border hover-elevate transition-all duration-300">
                   {/* Number Badge */}
@@ -127,24 +131,12 @@ export function WorkStages() {
                 {index < stages.length - 1 && (
                   <div className="hidden lg:block absolute top-16 -right-4 w-8 h-0.5 border-t-2 border-dashed border-border" />
                 )}
-              </div>
+                </div>
+              </ScrollAnimation>
             );
           })}
         </div>
       </div>
-
-      <style>{`
-        @keyframes fade-in-up {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </section>
   );
 }
