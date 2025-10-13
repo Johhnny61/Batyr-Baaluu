@@ -3,6 +3,16 @@
 ## Overview
 Batyr is a premium blouse manufacturing website featuring a bilingual (Russian/English) public-facing site for showcasing collections, work processes, and company information. It includes a comprehensive admin panel for content management. The project aims to provide a unified CMS solution with a focus on real-time data persistence, secure authentication, and a modern user experience. Key capabilities include displaying product collections, managing site content, processing customer requests, and providing an intuitive administration interface.
 
+## Recent Updates
+- **Dynamic Company Name**: All instances of "BATYR" throughout the site now use settings.companyName from the database
+  - Header logo displays dynamic company name
+  - Footer logo and copyright display dynamic company name
+  - Hero section title includes dynamic company name
+  - Production/About section text includes dynamic company name
+  - Why Us section subtitle includes dynamic company name
+  - Image alt text uses dynamic company name
+  - Fallback to "BATYR" if settings not loaded
+
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
