@@ -122,6 +122,39 @@ export class ObjectStorageService {
     }
   }
 
+  async uploadObject(
+    fileName: string,
+    buffer: Buffer,
+    contentType: string
+  ): Promise<string> {
+    try {
+      const paths = this.getPublicObjectSearchPaths();
+      if (paths.length === 0) {
+        throw new Error("No public object search paths configured");
+      }
+      
+      const uploadPath = paths[0];
+      const fullPath = `${uploadPath}/${fileName}`;
+      const { bucketName, objectName } = parseObjectPath(fullPath);
+      
+      const bucket = objectStorageClient.bucket(bucketName);
+      const file = bucket.file(objectName);
+      
+      await file.save(buffer, {
+        metadata: {
+          contentType,
+        },
+      });
+      
+      // Return public path
+      const publicPath = `/public-objects/${fileName}`;
+      return publicPath;
+    } catch (error) {
+      console.error("Error uploading object:", error);
+      throw error;
+    }
+  }
+
   normalizeObjectPath(rawPath: string): string {
     if (!rawPath.startsWith("https://storage.googleapis.com/")) {
       return rawPath;

@@ -475,34 +475,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const objectStorageService = new ObjectStorageService();
-      const paths = objectStorageService.getPublicObjectSearchPaths();
-      
-      if (paths.length === 0) {
-        throw new Error("No public object search paths configured");
-      }
-      
-      const uploadPath = paths[0];
       const fileExt = req.file.originalname.split('.').pop() || 'jpg';
-      const objectId = `${randomUUID()}.${fileExt}`;
-      const fullPath = `${uploadPath}/uploads/${objectId}`;
+      const fileName = `uploads/${randomUUID()}.${fileExt}`;
       
-      // Parse bucket and object name
-      const pathParts = fullPath.split("/");
-      const bucketName = pathParts[1];
-      const objectName = pathParts.slice(2).join("/");
+      // Upload to public directory
+      const publicPath = await objectStorageService.uploadObject(
+        fileName,
+        req.file.buffer,
+        req.file.mimetype
+      );
       
-      // Upload file to object storage
-      const bucket = require('./objectStorage').objectStorageClient.bucket(bucketName);
-      const file = bucket.file(objectName);
-      
-      await file.save(req.file.buffer, {
-        metadata: {
-          contentType: req.file.mimetype,
-        },
-      });
-      
-      // Return public path
-      const publicPath = `/public-objects/uploads/${objectId}`;
       res.json({ publicPath });
     } catch (error) {
       console.error("Error uploading image:", error);
