@@ -7,8 +7,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Slider } from '@/components/ui/slider';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, Save, Plus, Trash2, GripVertical } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { HexColorPicker } from 'react-colorful';
+import { ImageUploader } from '@/components/ImageUploader';
 import type { HeroSection, AboutSection, WhyUsItem, WorkStep } from '@shared/schema';
 
 export default function ContentManagement() {
@@ -216,11 +220,15 @@ function HeroSectionEditor({
   onSave: (data: Partial<HeroSection>) => void;
   isSaving: boolean;
 }) {
-  const [formData, setFormData] = useState(data);
+  const [formData, setFormData] = useState<HeroSection>(data);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSave(formData);
+  };
+
+  const handleImageUpload = (url: string) => {
+    setFormData({ ...formData, backgroundImage: url });
   };
 
   return (
@@ -230,84 +238,165 @@ function HeroSectionEditor({
         <CardDescription>Edit hero section content and styling</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="titleRu">Title (Russian)</Label>
-              <Input
-                id="titleRu"
-                value={formData.titleRu}
-                onChange={(e) => setFormData({ ...formData, titleRu: e.target.value })}
-                data-testid="input-hero-title-ru"
-              />
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Text Content */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Content</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="titleRu">Title (Russian)</Label>
+                <Input
+                  id="titleRu"
+                  value={formData.titleRu}
+                  onChange={(e) => setFormData({ ...formData, titleRu: e.target.value })}
+                  data-testid="input-hero-title-ru"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="titleEn">Title (English)</Label>
+                <Input
+                  id="titleEn"
+                  value={formData.titleEn}
+                  onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })}
+                  data-testid="input-hero-title-en"
+                />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="titleEn">Title (English)</Label>
-              <Input
-                id="titleEn"
-                value={formData.titleEn}
-                onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })}
-                data-testid="input-hero-title-en"
-              />
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="subtitleRu">Subtitle (Russian)</Label>
+                <Textarea
+                  id="subtitleRu"
+                  value={formData.subtitleRu}
+                  onChange={(e) => setFormData({ ...formData, subtitleRu: e.target.value })}
+                  data-testid="input-hero-subtitle-ru"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="subtitleEn">Subtitle (English)</Label>
+                <Textarea
+                  id="subtitleEn"
+                  value={formData.subtitleEn}
+                  onChange={(e) => setFormData({ ...formData, subtitleEn: e.target.value })}
+                  data-testid="input-hero-subtitle-en"
+                />
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="subtitleRu">Subtitle (Russian)</Label>
-              <Textarea
-                id="subtitleRu"
-                value={formData.subtitleRu}
-                onChange={(e) => setFormData({ ...formData, subtitleRu: e.target.value })}
-                data-testid="input-hero-subtitle-ru"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="subtitleEn">Subtitle (English)</Label>
-              <Textarea
-                id="subtitleEn"
-                value={formData.subtitleEn}
-                onChange={(e) => setFormData({ ...formData, subtitleEn: e.target.value })}
-                data-testid="input-hero-subtitle-en"
-              />
+          {/* Background Settings */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Background</h3>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Background Type</Label>
+                <Select
+                  value={formData.backgroundType || 'image'}
+                  onValueChange={(value) => setFormData({ ...formData, backgroundType: value })}
+                >
+                  <SelectTrigger data-testid="select-bg-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No Background</SelectItem>
+                    <SelectItem value="color">Solid Color</SelectItem>
+                    <SelectItem value="image">Image</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {formData.backgroundType === 'color' && (
+                <div className="space-y-2">
+                  <Label>Background Color</Label>
+                  <div className="flex gap-4 items-start">
+                    <HexColorPicker
+                      color={formData.backgroundColor || '#000000'}
+                      onChange={(color) => setFormData({ ...formData, backgroundColor: color })}
+                    />
+                    <Input
+                      value={formData.backgroundColor || '#000000'}
+                      onChange={(e) => setFormData({ ...formData, backgroundColor: e.target.value })}
+                      placeholder="#000000"
+                      className="w-32"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {formData.backgroundType === 'image' && (
+                <div className="space-y-2">
+                  <Label>Background Image</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={formData.backgroundImage || ''}
+                      onChange={(e) => setFormData({ ...formData, backgroundImage: e.target.value })}
+                      placeholder="/path/to/image.jpg"
+                    />
+                    <ImageUploader
+                      onUploadComplete={handleImageUpload}
+                      buttonText="Upload"
+                    />
+                  </div>
+                  {formData.backgroundImage && (
+                    <img src={formData.backgroundImage} alt="Preview" className="w-full h-32 object-cover rounded" />
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="backgroundImage">Background Image URL</Label>
-            <Input
-              id="backgroundImage"
-              value={formData.backgroundImage}
-              onChange={(e) => setFormData({ ...formData, backgroundImage: e.target.value })}
-              placeholder="https://example.com/image.jpg"
-              data-testid="input-hero-bg-image"
-            />
+          {/* Overlay Settings */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Overlay Effects</h3>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Overlay Color</Label>
+                <div className="flex gap-4 items-start">
+                  <HexColorPicker
+                    color={formData.overlayColor || '#000000'}
+                    onChange={(color) => setFormData({ ...formData, overlayColor: color })}
+                  />
+                  <Input
+                    value={formData.overlayColor || '#000000'}
+                    onChange={(e) => setFormData({ ...formData, overlayColor: e.target.value })}
+                    placeholder="#000000"
+                    className="w-32"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <Label>Overlay Opacity</Label>
+                  <span className="text-sm text-muted-foreground">{formData.overlayOpacity}%</span>
+                </div>
+                <Slider
+                  value={[parseInt(formData.overlayOpacity || '0')]}
+                  onValueChange={([value]) => setFormData({ ...formData, overlayOpacity: value.toString() })}
+                  max={100}
+                  step={1}
+                  className="w-full"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <Label>Overlay Blur</Label>
+                  <span className="text-sm text-muted-foreground">{formData.overlayBlur}px</span>
+                </div>
+                <Slider
+                  value={[parseInt(formData.overlayBlur || '0')]}
+                  onValueChange={([value]) => setFormData({ ...formData, overlayBlur: value.toString() })}
+                  max={100}
+                  step={1}
+                  className="w-full"
+                />
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="overlayColor">Overlay Color (rgba)</Label>
-              <Input
-                id="overlayColor"
-                value={formData.overlayColor}
-                onChange={(e) => setFormData({ ...formData, overlayColor: e.target.value })}
-                placeholder="rgba(0, 0, 0, 0.4)"
-                data-testid="input-hero-overlay-color"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="overlayBlur">Overlay Blur</Label>
-              <Input
-                id="overlayBlur"
-                value={formData.overlayBlur}
-                onChange={(e) => setFormData({ ...formData, overlayBlur: e.target.value })}
-                placeholder="0px"
-                data-testid="input-hero-overlay-blur"
-              />
-            </div>
-          </div>
-
-          <Button type="submit" disabled={isSaving} data-testid="button-save-hero">
+          <Button type="submit" disabled={isSaving} data-testid="button-save-hero" className="w-full">
             {isSaving ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

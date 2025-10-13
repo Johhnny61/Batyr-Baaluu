@@ -1,10 +1,15 @@
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from './language-provider';
-import heroImage from '@assets/stock_images/elegant_fashion_blou_817e21a1.jpg';
+import { useQuery } from '@tanstack/react-query';
+import type { HeroSection } from '@shared/schema';
 
 export function Hero() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+
+  const { data: heroData, isLoading } = useQuery<HeroSection>({
+    queryKey: ['/api/content/hero'],
+  });
 
   const scrollToContact = () => {
     const element = document.querySelector('#contact');
@@ -13,32 +18,58 @@ export function Hero() {
     }
   };
 
+  if (isLoading || !heroData) {
+    return (
+      <section className="relative min-h-screen flex items-center justify-center bg-muted animate-pulse">
+        <div className="text-center space-y-4">
+          <div className="h-16 w-96 bg-muted-foreground/20 rounded mx-auto" />
+          <div className="h-8 w-64 bg-muted-foreground/20 rounded mx-auto" />
+        </div>
+      </section>
+    );
+  }
+
+  const getBackgroundStyles = () => {
+    if (heroData.backgroundType === 'color') {
+      return { backgroundColor: heroData.backgroundColor || '#000000' };
+    }
+    return {};
+  };
+
+  const getOverlayStyles = () => {
+    const opacity = parseInt(heroData.overlayOpacity || '0') / 100;
+    const blur = parseInt(heroData.overlayBlur || '0');
+    return {
+      backgroundColor: `${heroData.overlayColor || '#000000'}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`,
+      backdropFilter: blur > 0 ? `blur(${blur}px)` : undefined,
+    };
+  };
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Image with Overlay */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src={heroImage}
-          alt="Batyr Collections"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/40" />
+      {/* Background */}
+      <div className="absolute inset-0 z-0" style={getBackgroundStyles()}>
+        {heroData.backgroundType === 'image' && heroData.backgroundImage && (
+          <img
+            src={heroData.backgroundImage}
+            alt="Hero Background"
+            className="w-full h-full object-cover"
+          />
+        )}
+        {(heroData.backgroundType === 'image' || heroData.backgroundType === 'color') && (
+          <div className="absolute inset-0" style={getOverlayStyles()} />
+        )}
       </div>
 
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-20 md:py-32">
         <div className="text-center space-y-6 md:space-y-8 animate-in fade-in-up duration-700">
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-foreground">
-            {t('Элегантные блузки', 'Elegant Blouses')}
-            <br />
-            <span className="gradient-text-primary">{t('от Batyr', 'by Batyr')}</span>
+            {language === 'ru' ? heroData.titleRu : heroData.titleEn}
           </h1>
           
           <p className="text-lg md:text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto">
-            {t(
-              'От идеи до готового изделия — проверенный процесс создания премиальной одежды',
-              'From idea to finished product — a proven process of creating premium clothing'
-            )}
+            {language === 'ru' ? heroData.subtitleRu : heroData.subtitleEn}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">

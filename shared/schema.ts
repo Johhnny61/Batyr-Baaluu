@@ -82,9 +82,12 @@ export const heroSection = pgTable("hero_section", {
   titleEn: text("title_en").notNull(),
   subtitleRu: text("subtitle_ru").notNull(),
   subtitleEn: text("subtitle_en").notNull(),
-  backgroundImage: text("background_image").notNull(),
-  overlayColor: text("overlay_color").notNull().default("rgba(0, 0, 0, 0.4)"),
-  overlayBlur: text("overlay_blur").notNull().default("0px"),
+  backgroundType: text("background_type").notNull().default("image"), // 'none' | 'color' | 'image'
+  backgroundColor: text("background_color").default("#000000"),
+  backgroundImage: text("background_image"),
+  overlayColor: text("overlay_color").notNull().default("#000000"),
+  overlayOpacity: varchar("overlay_opacity").notNull().default("40"), // 0-100
+  overlayBlur: varchar("overlay_blur").notNull().default("0"), // 0-100
 });
 
 export const insertHeroSectionSchema = createInsertSchema(heroSection).omit({
@@ -102,9 +105,12 @@ export const aboutSection = pgTable("about_section", {
   contentRu: text("content_ru").notNull(),
   contentEn: text("content_en").notNull(),
   image: text("image").notNull(),
+  backgroundType: text("background_type").notNull().default("none"), // 'none' | 'color' | 'image'
+  backgroundColor: text("background_color").default("#ffffff"),
   backgroundImage: text("background_image"),
-  overlayColor: text("overlay_color").default("transparent"),
-  overlayBlur: text("overlay_blur").default("0px"),
+  overlayColor: text("overlay_color").default("#000000"),
+  overlayOpacity: varchar("overlay_opacity").default("0"), // 0-100
+  overlayBlur: varchar("overlay_blur").default("0"), // 0-100
   stat1Value: text("stat1_value").notNull().default("15+"),
   stat1LabelRu: text("stat1_label_ru").notNull().default("лет опыта"),
   stat1LabelEn: text("stat1_label_en").notNull().default("years experience"),

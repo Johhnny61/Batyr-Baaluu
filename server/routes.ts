@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { storage } from "./storage";
 import { db } from "./db";
 import { requireAuth } from "./middleware/auth";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { 
   insertCollectionSchema, 
   insertCatalogRequestSchema, 
@@ -61,9 +62,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           titleEn: "Elegant Blouses by Batyr",
           subtitleRu: "От идеи до готового изделия — проверенный процесс создания премиальной одежды",
           subtitleEn: "From idea to finished product — a proven process of creating premium clothing",
+          backgroundType: "image",
           backgroundImage: "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=1920",
-          overlayColor: "rgba(0, 0, 0, 0.4)",
-          overlayBlur: "0px",
+          overlayColor: "#000000",
+          overlayOpacity: "40",
+          overlayBlur: "0",
         });
         results.hero = "created";
       } else {
@@ -418,6 +421,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching site settings:", error);
       res.status(500).json({ error: "Failed to fetch site settings" });
+    }
+  });
+
+  // Image upload endpoints
+  app.get("/public-objects/:filePath(*)", async (req, res) => {
+    const filePath = req.params.filePath;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const file = await objectStorageService.searchPublicObject(filePath);
+      if (!file) {
+        return res.status(404).json({ error: "File not found" });
+      }
+      objectStorageService.downloadObject(file, res);
+    } catch (error) {
+      console.error("Error searching for public object:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admin/upload-url", requireAuth, async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
     }
   });
 
