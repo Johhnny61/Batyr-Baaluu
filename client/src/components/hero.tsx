@@ -2,13 +2,14 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from './language-provider';
 import { useQuery } from '@tanstack/react-query';
-import type { HeroSection } from '@shared/schema';
+import type { SiteContent } from '@shared/schema';
+import { getContent, getTextStyle, getSectionStyle, getSectionOverlay, hasCustomBackground } from '@/lib/contentHelpers';
 
 export function Hero() {
   const { t, language } = useLanguage();
 
-  const { data: heroData, isLoading } = useQuery<HeroSection>({
-    queryKey: ['/api/content/hero'],
+  const { data: siteContent = [], isLoading } = useQuery<SiteContent[]>({
+    queryKey: ['/api/site-content'],
   });
 
   const scrollToContact = () => {
@@ -18,7 +19,7 @@ export function Hero() {
     }
   };
 
-  if (isLoading || !heroData) {
+  if (isLoading) {
     return (
       <section className="relative min-h-screen flex items-center justify-center bg-muted animate-pulse">
         <div className="text-center space-y-4">
@@ -29,47 +30,40 @@ export function Hero() {
     );
   }
 
-  const getBackgroundStyles = () => {
-    if (heroData.backgroundType === 'color') {
-      return { backgroundColor: heroData.backgroundColor || '#000000' };
-    }
-    return {};
-  };
-
-  const getOverlayStyles = () => {
-    const opacity = parseInt(heroData.overlayOpacity || '0') / 100;
-    const blur = parseInt(heroData.overlayBlur || '0');
-    return {
-      backgroundColor: `${heroData.overlayColor || '#000000'}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`,
-      backdropFilter: blur > 0 ? `blur(${blur}px)` : undefined,
-    };
-  };
+  const title = getContent(siteContent, 'hero.title', language);
+  const subtitle = getContent(siteContent, 'hero.subtitle', language);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 z-0" style={getBackgroundStyles()}>
-        {heroData.backgroundType === 'image' && heroData.backgroundImage && (
-          <img
-            src={heroData.backgroundImage}
-            alt="Hero Background"
-            className="w-full h-full object-cover"
-          />
-        )}
-        {(heroData.backgroundType === 'image' || heroData.backgroundType === 'color') && (
-          <div className="absolute inset-0" style={getOverlayStyles()} />
-        )}
-      </div>
+    <section 
+      className={`relative min-h-screen flex items-center justify-center overflow-hidden ${
+        !hasCustomBackground(siteContent, 'hero.title') 
+          ? 'gradient-primary' 
+          : ''
+      }`}
+      style={getSectionStyle(siteContent, 'hero.title')}
+    >
+      {/* Overlay */}
+      {getSectionOverlay(siteContent, 'hero.title')}
 
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-20 md:py-32">
         <div className="text-center space-y-6 md:space-y-8 animate-in fade-in-up duration-700">
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-foreground">
-            {language === 'ru' ? heroData.titleRu : heroData.titleEn}
+          <h1 
+            className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold"
+            style={getTextStyle(siteContent, 'hero.title')}
+            data-testid="heading-hero"
+          >
+            {title || t('Элегантные блузки от Batyr', 'Elegant Blouses by Batyr')}
           </h1>
           
-          <p className="text-lg md:text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto">
-            {language === 'ru' ? heroData.subtitleRu : heroData.subtitleEn}
+          <p 
+            className="text-lg md:text-xl lg:text-2xl max-w-3xl mx-auto"
+            style={getTextStyle(siteContent, 'hero.subtitle')}
+          >
+            {subtitle || t(
+              'От идеи до готового изделия — проверенный процесс создания премиальной одежды',
+              'From idea to finished product — a proven process of creating premium clothing'
+            )}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">

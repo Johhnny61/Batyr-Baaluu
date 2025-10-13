@@ -20,7 +20,7 @@ import { LayoutDashboard, Package, Mail, LogOut, Loader2, FileEdit, Settings } f
 import CollectionsManagement from './admin/collections-management';
 import RequestsView from './admin/requests-view';
 import AdminDashboard from './admin/dashboard';
-import ContentManagement from './admin/content-management';
+import ContentEditor from './admin/content-editor';
 import SettingsPage from './admin/settings';
 
 const menuItems = [
@@ -144,7 +144,7 @@ export default function AdminPanel() {
           <main className="flex-1 overflow-auto bg-muted/20">
             <Switch>
               <Route path="/admin" component={AdminDashboard} />
-              <Route path="/admin/content" component={ContentManagement} />
+              <Route path="/admin/content" component={ContentEditor} />
               <Route path="/admin/collections" component={CollectionsManagement} />
               <Route path="/admin/requests" component={RequestsView} />
               <Route path="/admin/settings" component={SettingsPage} />

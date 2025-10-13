@@ -184,3 +184,31 @@ export const insertSiteSettingsSchema = createInsertSchema(siteSettings).omit({
 
 export type InsertSiteSettings = z.infer<typeof insertSiteSettingsSchema>;
 export type SiteSettings = typeof siteSettings.$inferSelect;
+
+// Site content - unified content management
+export const siteContent = pgTable("site_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(), // e.g., "hero.title", "about.subtitle"
+  contentRu: text("content_ru"),
+  contentEn: text("content_en"),
+  // Text styling
+  fontFamily: text("font_family"), // Inter, Montserrat, Playfair Display, inherit
+  textColor: text("text_color"), // #000000
+  // Background (only for section headers)
+  backgroundType: text("background_type").default("none"), // none, color, image
+  backgroundColor: text("background_color"),
+  backgroundImage: text("background_image"),
+  backgroundOpacity: varchar("background_opacity").default("100"), // 0-100
+  backgroundBlur: varchar("background_blur").default("0"), // 0-10
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertSiteContentSchema = createInsertSchema(siteContent).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSiteContent = z.infer<typeof insertSiteContentSchema>;
+export type SiteContent = typeof siteContent.$inferSelect;

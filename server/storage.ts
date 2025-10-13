@@ -17,6 +17,8 @@ import {
   type InsertWorkStep,
   type SiteSettings,
   type InsertSiteSettings,
+  type SiteContent,
+  type InsertSiteContent,
   users,
   collections,
   catalogRequests,
@@ -25,7 +27,8 @@ import {
   aboutSection,
   whyUsItems,
   workSteps,
-  siteSettings
+  siteSettings,
+  siteContent
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc } from "drizzle-orm";
@@ -78,6 +81,13 @@ export interface IStorage {
   // Site settings methods
   getSiteSettings(): Promise<SiteSettings | undefined>;
   updateSiteSettings(id: string, settings: Partial<InsertSiteSettings>): Promise<SiteSettings | undefined>;
+  
+  // Site content methods
+  getAllSiteContent(): Promise<SiteContent[]>;
+  getSiteContentByKey(key: string): Promise<SiteContent | undefined>;
+  createSiteContent(content: InsertSiteContent): Promise<SiteContent>;
+  updateSiteContent(id: string, content: Partial<InsertSiteContent>): Promise<SiteContent | undefined>;
+  upsertSiteContent(key: string, content: Partial<InsertSiteContent>): Promise<SiteContent>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -256,6 +266,39 @@ export class DatabaseStorage implements IStorage {
       .where(eq(siteSettings.id, id))
       .returning();
     return result[0];
+  }
+
+  // Site content methods
+  async getAllSiteContent(): Promise<SiteContent[]> {
+    return await db.select().from(siteContent);
+  }
+
+  async getSiteContentByKey(key: string): Promise<SiteContent | undefined> {
+    const result = await db.select().from(siteContent).where(eq(siteContent.key, key)).limit(1);
+    return result[0];
+  }
+
+  async createSiteContent(content: InsertSiteContent): Promise<SiteContent> {
+    const result = await db.insert(siteContent).values(content).returning();
+    return result[0];
+  }
+
+  async updateSiteContent(id: string, contentData: Partial<InsertSiteContent>): Promise<SiteContent | undefined> {
+    const result = await db.update(siteContent)
+      .set({ ...contentData, updatedAt: new Date() })
+      .where(eq(siteContent.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async upsertSiteContent(key: string, contentData: Partial<InsertSiteContent>): Promise<SiteContent> {
+    const existing = await this.getSiteContentByKey(key);
+    if (existing) {
+      const result = await this.updateSiteContent(existing.id, contentData);
+      return result!;
+    } else {
+      return await this.createSiteContent({ key, ...contentData } as InsertSiteContent);
+    }
   }
 }
 

@@ -31,12 +31,16 @@ export function ImageUploader({
     })
       .use(AwsS3, {
         shouldUseMultipart: false,
-        getUploadParameters: async () => {
+        getUploadParameters: async (file) => {
           const response = await fetch('/api/admin/upload-url', {
             method: 'POST',
             credentials: 'include',
           });
           const data = await response.json();
+          
+          // Store publicPath in file meta for later retrieval
+          file.meta.publicPath = data.publicPath;
+          
           return {
             method: 'PUT' as const,
             url: data.uploadURL,
@@ -44,10 +48,16 @@ export function ImageUploader({
         },
       })
       .on("complete", (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-        if (result.successful && result.successful[0]?.uploadURL) {
-          const uploadURL = result.successful[0].uploadURL;
-          // Pass the full URL to the parent (it will be stored in DB)
-          onUploadComplete(uploadURL);
+        if (result.successful && result.successful[0]) {
+          // Retrieve publicPath from file meta
+          const publicPath = result.successful[0].meta?.publicPath as string;
+          
+          if (publicPath) {
+            onUploadComplete(publicPath);
+          } else {
+            console.error('No public path found in upload result');
+          }
+          
           setShowModal(false);
           uppy.cancelAll();
         }

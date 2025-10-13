@@ -443,8 +443,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/upload-url", requireAuth, async (req, res) => {
     try {
       const objectStorageService = new ObjectStorageService();
-      const uploadURL = await objectStorageService.getUploadURL();
-      res.json({ uploadURL });
+      const { uploadURL, publicPath } = await objectStorageService.getUploadURL();
+      res.json({ uploadURL, publicPath });
     } catch (error) {
       console.error("Error getting upload URL:", error);
       res.status(500).json({ error: "Failed to get upload URL" });
@@ -658,6 +658,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error changing password:", error);
       res.status(500).json({ error: "Failed to change password" });
+    }
+  });
+
+  // Site content endpoints (unified CMS)
+  app.get("/api/site-content", async (req, res) => {
+    try {
+      let content = await storage.getAllSiteContent();
+      
+      // Initialize default content if empty
+      if (content.length === 0) {
+        const defaultContent = [
+          { 
+            key: 'hero.title', 
+            contentRu: 'Элегантные блузки от Batyr', 
+            contentEn: 'Elegant Blouses by Batyr',
+            textColor: '#ffffff',
+            fontFamily: 'inherit',
+            backgroundType: 'color',
+            backgroundColor: '#7C3AED',
+            backgroundOpacity: '100',
+            backgroundBlur: '0'
+          },
+          { 
+            key: 'hero.subtitle', 
+            contentRu: 'От идеи до готового изделия — проверенный процесс создания премиальной одежды', 
+            contentEn: 'From idea to finished product — a proven process of creating premium clothing',
+            textColor: '#ffffff',
+            fontFamily: 'inherit'
+          },
+        ];
+        
+        for (const item of defaultContent) {
+          await storage.createSiteContent(item as any);
+        }
+        
+        content = await storage.getAllSiteContent();
+      }
+      
+      res.json(content);
+    } catch (error) {
+      console.error("Error fetching site content:", error);
+      res.status(500).json({ error: "Failed to fetch site content" });
+    }
+  });
+
+  app.post("/api/admin/site-content", requireAuth, async (req, res) => {
+    try {
+      const { key, ...contentData } = req.body;
+      const content = await storage.upsertSiteContent(key, contentData);
+      res.json(content);
+    } catch (error) {
+      console.error("Error upserting site content:", error);
+      res.status(500).json({ error: "Failed to update site content" });
     }
   });
 

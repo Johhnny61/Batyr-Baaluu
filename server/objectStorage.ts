@@ -93,7 +93,7 @@ export class ObjectStorageService {
     }
   }
 
-  async getUploadURL(): Promise<string> {
+  async getUploadURL(): Promise<{ uploadURL: string; publicPath: string }> {
     try {
       const paths = this.getPublicObjectSearchPaths();
       if (paths.length === 0) {
@@ -105,12 +105,17 @@ export class ObjectStorageService {
       const fullPath = `${uploadPath}/uploads/${objectId}`;
       const { bucketName, objectName } = parseObjectPath(fullPath);
       
-      return signObjectURL({
+      const uploadURL = await signObjectURL({
         bucketName,
         objectName,
         method: "PUT",
         ttlSec: 900,
       });
+      
+      // Return both signed URL for upload and public path for accessing
+      const publicPath = `/public-objects/uploads/${objectId}`;
+      
+      return { uploadURL, publicPath };
     } catch (error) {
       console.error("Error getting upload URL:", error);
       throw error;

@@ -1,8 +1,14 @@
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { useLanguage } from './language-provider';
+import { useQuery } from '@tanstack/react-query';
+import type { SiteSettings } from '@shared/schema';
 
 export function Footer() {
   const { t } = useLanguage();
+  
+  const { data: settings } = useQuery<SiteSettings>({
+    queryKey: ['/api/content/settings'],
+  });
 
   return (
     <footer className="bg-background border-t border-border py-12 md:py-16">
@@ -49,18 +55,24 @@ export function Footer() {
               {t('Контакты', 'Contact')}
             </h4>
             <ul className="space-y-3">
-              <li className="flex items-center gap-3 text-muted-foreground">
-                <Phone className="h-5 w-5 flex-shrink-0" />
-                <span>+7 (___) ___-__-__</span>
-              </li>
-              <li className="flex items-center gap-3 text-muted-foreground">
-                <Mail className="h-5 w-5 flex-shrink-0" />
-                <span>info@batyr.com</span>
-              </li>
-              <li className="flex items-start gap-3 text-muted-foreground">
-                <MapPin className="h-5 w-5 flex-shrink-0 mt-0.5" />
-                <span>{t('Адрес производства', 'Production address')}</span>
-              </li>
+              {settings?.phoneNumber && (
+                <li className="flex items-center gap-3 text-muted-foreground">
+                  <Phone className="h-5 w-5 flex-shrink-0" />
+                  <span>{settings.phoneNumber}</span>
+                </li>
+              )}
+              {settings?.email && (
+                <li className="flex items-center gap-3 text-muted-foreground">
+                  <Mail className="h-5 w-5 flex-shrink-0" />
+                  <span>{settings.email}</span>
+                </li>
+              )}
+              {settings?.address && (
+                <li className="flex items-start gap-3 text-muted-foreground">
+                  <MapPin className="h-5 w-5 flex-shrink-0 mt-0.5" />
+                  <span>{settings.address}</span>
+                </li>
+              )}
             </ul>
           </div>
         </div>
