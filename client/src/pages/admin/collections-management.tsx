@@ -1,0 +1,400 @@
+import { useState } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { queryClient, apiRequest } from '@/lib/queryClient';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
+import type { Collection } from '@shared/schema';
+
+export default function CollectionsManagement() {
+  const { toast } = useToast();
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [deleteCollectionId, setDeleteCollectionId] = useState<string | null>(null);
+  const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
+
+  const { data: collections, isLoading } = useQuery<Collection[]>({
+    queryKey: ['/api/admin/collections'],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: Omit<Collection, 'id' | 'createdAt'>) => {
+      const res = await apiRequest('POST', '/api/admin/collections', data);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      setIsAddDialogOpen(false);
+      toast({ title: 'Collection created successfully' });
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Failed to create collection',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<Collection> }) => {
+      const res = await apiRequest('PATCH', `/api/admin/collections/${id}`, data);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      setIsEditDialogOpen(false);
+      setEditingCollection(null);
+      toast({ title: 'Collection updated successfully' });
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Failed to update collection',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await apiRequest('DELETE', `/api/admin/collections/${id}`);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      setDeleteCollectionId(null);
+      toast({ title: 'Collection deleted successfully' });
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Failed to delete collection',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const images = formData.get('images')?.toString().split('\n').filter(Boolean) || [];
+
+    createMutation.mutate({
+      nameEn: formData.get('nameEn') as string,
+      nameRu: formData.get('nameRu') as string,
+      descriptionEn: formData.get('descriptionEn') as string,
+      descriptionRu: formData.get('descriptionRu') as string,
+      images,
+      isActive: true,
+    });
+  };
+
+  const handleEdit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingCollection) return;
+
+    const formData = new FormData(e.currentTarget);
+    const images = formData.get('images')?.toString().split('\n').filter(Boolean) || [];
+
+    updateMutation.mutate({
+      id: editingCollection.id,
+      data: {
+        nameEn: formData.get('nameEn') as string,
+        nameRu: formData.get('nameRu') as string,
+        descriptionEn: formData.get('descriptionEn') as string,
+        descriptionRu: formData.get('descriptionRu') as string,
+        images,
+      },
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-heading font-bold" data-testid="heading-collections">
+            Collections Management
+          </h2>
+          <p className="text-muted-foreground">Manage your blouse collections</p>
+        </div>
+        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button data-testid="button-add-collection">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Collection
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Create New Collection</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleCreate} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="nameEn" className="text-sm font-medium">
+                    Name (English)
+                  </label>
+                  <Input id="nameEn" name="nameEn" required data-testid="input-name-en" />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="nameRu" className="text-sm font-medium">
+                    Name (Russian)
+                  </label>
+                  <Input id="nameRu" name="nameRu" required data-testid="input-name-ru" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="descriptionEn" className="text-sm font-medium">
+                  Description (English)
+                </label>
+                <Textarea
+                  id="descriptionEn"
+                  name="descriptionEn"
+                  required
+                  data-testid="input-description-en"
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="descriptionRu" className="text-sm font-medium">
+                  Description (Russian)
+                </label>
+                <Textarea
+                  id="descriptionRu"
+                  name="descriptionRu"
+                  required
+                  data-testid="input-description-ru"
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="images" className="text-sm font-medium">
+                  Images (one URL per line)
+                </label>
+                <Textarea
+                  id="images"
+                  name="images"
+                  placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
+                  rows={5}
+                  data-testid="input-images"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsAddDialogOpen(false)}
+                  data-testid="button-cancel"
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={createMutation.isPending} data-testid="button-submit">
+                  {createMutation.isPending ? 'Creating...' : 'Create Collection'}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {collections && collections.length === 0 ? (
+        <Card className="p-12 text-center">
+          <p className="text-muted-foreground">No collections yet. Add your first collection!</p>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {collections?.map((collection) => (
+            <Card key={collection.id} className="overflow-hidden" data-testid={`card-collection-${collection.id}`}>
+              {collection.images && collection.images.length > 0 && (
+                <div className="aspect-video bg-muted relative overflow-hidden">
+                  <img
+                    src={collection.images[0]}
+                    alt={collection.nameEn}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              <div className="p-4 space-y-3">
+                <div>
+                  <h3 className="font-semibold">{collection.nameEn}</h3>
+                  <p className="text-sm text-muted-foreground">{collection.nameRu}</p>
+                </div>
+                <p className="text-sm text-muted-foreground line-clamp-2">
+                  {collection.descriptionEn}
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => {
+                      setEditingCollection(collection);
+                      setIsEditDialogOpen(true);
+                    }}
+                    data-testid={`button-edit-${collection.id}`}
+                  >
+                    <Edit className="mr-2 h-3 w-3" />
+                    Edit
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => setDeleteCollectionId(collection.id)}
+                    data-testid={`button-delete-${collection.id}`}
+                  >
+                    <Trash2 className="mr-2 h-3 w-3" />
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Collection</DialogTitle>
+          </DialogHeader>
+          {editingCollection && (
+            <form onSubmit={handleEdit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="edit-nameEn" className="text-sm font-medium">
+                    Name (English)
+                  </label>
+                  <Input
+                    id="edit-nameEn"
+                    name="nameEn"
+                    defaultValue={editingCollection.nameEn}
+                    required
+                    data-testid="input-edit-name-en"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="edit-nameRu" className="text-sm font-medium">
+                    Name (Russian)
+                  </label>
+                  <Input
+                    id="edit-nameRu"
+                    name="nameRu"
+                    defaultValue={editingCollection.nameRu}
+                    required
+                    data-testid="input-edit-name-ru"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="edit-descriptionEn" className="text-sm font-medium">
+                  Description (English)
+                </label>
+                <Textarea
+                  id="edit-descriptionEn"
+                  name="descriptionEn"
+                  defaultValue={editingCollection.descriptionEn}
+                  required
+                  data-testid="input-edit-description-en"
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="edit-descriptionRu" className="text-sm font-medium">
+                  Description (Russian)
+                </label>
+                <Textarea
+                  id="edit-descriptionRu"
+                  name="descriptionRu"
+                  defaultValue={editingCollection.descriptionRu}
+                  required
+                  data-testid="input-edit-description-ru"
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="edit-images" className="text-sm font-medium">
+                  Images (one URL per line)
+                </label>
+                <Textarea
+                  id="edit-images"
+                  name="images"
+                  defaultValue={editingCollection.images?.join('\n') || ''}
+                  rows={5}
+                  data-testid="input-edit-images"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setIsEditDialogOpen(false);
+                    setEditingCollection(null);
+                  }}
+                  data-testid="button-edit-cancel"
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={updateMutation.isPending} data-testid="button-edit-submit">
+                  {updateMutation.isPending ? 'Updating...' : 'Update Collection'}
+                </Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteCollectionId} onOpenChange={() => setDeleteCollectionId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete this collection. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-delete-cancel">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteCollectionId && deleteMutation.mutate(deleteCollectionId)}
+              className="bg-destructive hover:bg-destructive/90"
+              data-testid="button-delete-confirm"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

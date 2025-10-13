@@ -179,6 +179,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/admin/collections/:id", requireAuth, async (req, res) => {
+    try {
+      const validation = insertCollectionSchema.partial().safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          error: fromZodError(validation.error).message 
+        });
+      }
+
+      const collection = await storage.updateCollection(req.params.id, validation.data);
+      if (!collection) {
+        return res.status(404).json({ error: "Collection not found" });
+      }
+      res.json(collection);
+    } catch (error) {
+      console.error("Error updating collection:", error);
+      res.status(500).json({ error: "Failed to update collection" });
+    }
+  });
+
   app.delete("/api/admin/collections/:id", requireAuth, async (req, res) => {
     try {
       const deleted = await storage.deleteCollection(req.params.id);
@@ -189,6 +209,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting collection:", error);
       res.status(500).json({ error: "Failed to delete collection" });
+    }
+  });
+
+  // Admin stats route
+  app.get("/api/admin/stats", requireAuth, async (req, res) => {
+    try {
+      const collections = await storage.getAllCollections();
+      const catalogRequests = await storage.getAllCatalogRequests();
+      const contactRequests = await storage.getAllContactRequests();
+
+      res.json({
+        collectionsCount: collections.length,
+        catalogRequestsCount: catalogRequests.length,
+        contactRequestsCount: contactRequests.length,
+      });
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+      res.status(500).json({ error: "Failed to fetch stats" });
     }
   });
 
