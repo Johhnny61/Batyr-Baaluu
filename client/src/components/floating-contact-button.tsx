@@ -30,10 +30,10 @@ export function FloatingContactButton() {
   ];
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-4 right-2 z-50">
       {/* Contact Options */}
       <div 
-        className={`flex flex-col gap-3 mb-3 transition-all duration-300 ${
+        className={`flex flex-col gap-2 mb-2 transition-all duration-300 ${
           isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
       >
@@ -42,16 +42,16 @@ export function FloatingContactButton() {
           return (
             <Button
               key={option.label}
-              size="lg"
-              className={`bg-gradient-to-r ${option.color} text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 gap-2`}
+              size="icon"
+              className={`bg-gradient-to-r ${option.color} text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 h-12 w-12 rounded-full`}
               onClick={() => window.open(option.href, '_blank')}
               style={{ 
                 animation: isOpen ? `slide-in-right 0.3s ease-out ${index * 0.1}s both` : 'none'
               }}
+              aria-label={option.label}
               data-testid={`button-contact-${option.label.toLowerCase()}`}
             >
-              <Icon className="h-5 w-5" />
-              {option.label}
+              <Icon className="h-5 w-5" aria-hidden="true" />
             </Button>
           );
         })}
@@ -59,19 +59,21 @@ export function FloatingContactButton() {
 
       {/* Main Toggle Button */}
       <Button
-        size="lg"
+        size="icon"
         className={`h-14 w-14 rounded-full shadow-2xl transition-all duration-300 ${
           isOpen 
             ? 'bg-destructive hover:bg-destructive/90 rotate-90' 
             : 'gradient-primary hover:scale-110'
         }`}
         onClick={() => setIsOpen(!isOpen)}
+        aria-label={isOpen ? t('Закрыть контакты', 'Close contacts') : t('Открыть контакты', 'Open contacts')}
+        aria-expanded={isOpen}
         data-testid="button-toggle-contacts"
       >
         {isOpen ? (
-          <X className="h-6 w-6" />
+          <X className="h-6 w-6" aria-hidden="true" />
         ) : (
-          <MessageCircle className="h-6 w-6" />
+          <MessageCircle className="h-6 w-6" aria-hidden="true" />
         )}
       </Button>
 

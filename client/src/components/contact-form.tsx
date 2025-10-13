@@ -87,8 +87,8 @@ export function ContactForm() {
         </ScrollAnimation>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
-          {/* Contact Information Cards */}
-          <div className="lg:col-span-1 space-y-6">
+          {/* Contact Information Cards - Hidden on mobile and tablet */}
+          <div className="hidden lg:block lg:col-span-1 space-y-6">
             {contactInfo.map((info, index) => {
               const Icon = info.icon;
               return (
@@ -114,7 +114,7 @@ export function ContactForm() {
             })}
           </div>
 
-          {/* Contact Form */}
+          {/* Contact Form - Full width on mobile and tablet */}
           <div className="lg:col-span-2">
             <ScrollAnimation animation="fade-left">
               <Card className="p-6 md:p-8 lg:p-10">

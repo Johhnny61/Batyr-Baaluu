@@ -17,7 +17,7 @@ const mockCollections = [
     nameEn: 'Classic Collection',
     descriptionRu: 'Элегантные блузки для делового стиля',
     descriptionEn: 'Elegant blouses for business style',
-    images: [blouse1],
+    images: [blouse1, blouse2, blouse3, blouse4],
   },
   {
     id: '2',
@@ -25,7 +25,7 @@ const mockCollections = [
     nameEn: 'Evening Collection',
     descriptionRu: 'Изысканные блузки для особых случаев',
     descriptionEn: 'Exquisite blouses for special occasions',
-    images: [blouse2],
+    images: [blouse2, blouse4, blouse1, blouse3],
   },
   {
     id: '3',
@@ -33,7 +33,7 @@ const mockCollections = [
     nameEn: 'Casual Collection',
     descriptionRu: 'Удобные блузки на каждый день',
     descriptionEn: 'Comfortable blouses for everyday wear',
-    images: [blouse3],
+    images: [blouse3, blouse1, blouse4, blouse2],
   },
   {
     id: '4',
@@ -41,7 +41,7 @@ const mockCollections = [
     nameEn: 'Premium Collection',
     descriptionRu: 'Эксклюзивные дизайнерские блузки',
     descriptionEn: 'Exclusive designer blouses',
-    images: [blouse4],
+    images: [blouse4, blouse3, blouse2, blouse1],
   },
 ];
 

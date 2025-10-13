@@ -50,16 +50,30 @@ export function Header() {
 
           {/* Language Toggle & Mobile Menu */}
           <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
+            {/* iPhone-style Language Toggle */}
+            <button
               onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')}
-              className="gap-2"
+              className="relative inline-flex items-center h-8 w-20 rounded-full bg-muted border border-border transition-all duration-300 hover-elevate"
+              role="switch"
+              aria-checked={language === 'en'}
+              aria-label={t('Переключить язык', 'Switch language')}
               data-testid="button-language-toggle"
             >
-              <Languages className="h-4 w-4" />
-              <span className="hidden sm:inline">{language.toUpperCase()}</span>
-            </Button>
+              {/* Sliding indicator */}
+              <span
+                className={`absolute top-0.5 bottom-0.5 w-9 rounded-full bg-gradient-to-r from-primary to-chart-2 shadow-lg transition-all duration-300 ${
+                  language === 'ru' ? 'left-0.5' : 'left-[42px]'
+                }`}
+                aria-hidden="true"
+              />
+              {/* Labels */}
+              <span className={`absolute left-2 text-xs font-semibold transition-colors duration-300 ${language === 'ru' ? 'text-primary-foreground' : 'text-muted-foreground'}`} aria-hidden="true">
+                RU
+              </span>
+              <span className={`absolute right-2 text-xs font-semibold transition-colors duration-300 ${language === 'en' ? 'text-primary-foreground' : 'text-muted-foreground'}`} aria-hidden="true">
+                EN
+              </span>
+            </button>
 
             {/* Mobile Menu Button */}
             <Button
