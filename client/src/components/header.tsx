@@ -2,10 +2,16 @@ import { useState } from 'react';
 import { Menu, X, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from './language-provider';
+import { useQuery } from '@tanstack/react-query';
+import type { SiteSettings } from '@shared/schema';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { language, setLanguage, t } = useLanguage();
+  
+  const { data: settings } = useQuery<SiteSettings>({
+    queryKey: ['/api/content/settings'],
+  });
 
   const navItems = [
     { ru: 'Коллекции', en: 'Collections', href: '#collections' },
@@ -30,7 +36,7 @@ export function Header() {
           {/* Logo */}
           <div className="flex-shrink-0">
             <h1 className="text-2xl md:text-3xl font-heading font-bold gradient-text-primary" data-testid="logo-batyr">
-              BATYR
+              {settings?.companyName || 'BATYR'}
             </h1>
           </div>
 

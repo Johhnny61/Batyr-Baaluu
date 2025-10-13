@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from './language-provider';
 import { useQuery } from '@tanstack/react-query';
-import type { SiteContent } from '@shared/schema';
+import type { SiteContent, SiteSettings } from '@shared/schema';
 import { getContent, getTextStyle, getSectionStyle, getSectionOverlay, hasCustomBackground } from '@/lib/contentHelpers';
 
 export function Hero() {
@@ -10,6 +10,10 @@ export function Hero() {
 
   const { data: siteContent = [], isLoading } = useQuery<SiteContent[]>({
     queryKey: ['/api/site-content'],
+  });
+
+  const { data: settings } = useQuery<SiteSettings>({
+    queryKey: ['/api/content/settings'],
   });
 
   const scrollToContact = () => {
@@ -53,7 +57,10 @@ export function Hero() {
             style={getTextStyle(siteContent, 'hero.title')}
             data-testid="heading-hero"
           >
-            {title || t('Элегантные блузки от Batyr', 'Elegant Blouses by Batyr')}
+            {title || t(
+              `Элегантные блузки от ${settings?.companyName || 'Batyr'}`,
+              `Elegant Blouses by ${settings?.companyName || 'Batyr'}`
+            )}
           </h1>
           
           <p 

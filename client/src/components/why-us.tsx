@@ -2,7 +2,7 @@ import { Award, Clock, Users, Shield, Star, TrendingUp, Heart, Zap } from 'lucid
 import { useLanguage } from './language-provider';
 import { ScrollAnimation } from './scroll-animation';
 import { useQuery } from '@tanstack/react-query';
-import type { SiteContent } from '@shared/schema';
+import type { SiteContent, SiteSettings } from '@shared/schema';
 import { getContent, getTextStyle, getSectionStyle, getSectionOverlay, hasCustomBackground } from '@/lib/contentHelpers';
 
 // Icon mapping
@@ -22,6 +22,10 @@ export function WhyUs() {
 
   const { data: siteContent = [], isLoading } = useQuery<SiteContent[]>({
     queryKey: ['/api/site-content'],
+  });
+
+  const { data: settings } = useQuery<SiteSettings>({
+    queryKey: ['/api/content/settings'],
   });
 
   if (isLoading) {
@@ -128,8 +132,8 @@ export function WhyUs() {
               style={getTextStyle(siteContent, 'whyus.subtitle')}
             >
               {subtitle || t(
-                'Batyr — это сочетание опыта, качества и индивидуального подхода к каждому клиенту',
-                'Batyr is a combination of experience, quality and individual approach to each client'
+                `${settings?.companyName || 'Batyr'} — это сочетание опыта, качества и индивидуального подхода к каждому клиенту`,
+                `${settings?.companyName || 'Batyr'} is a combination of experience, quality and individual approach to each client`
               )}
             </p>
           </div>

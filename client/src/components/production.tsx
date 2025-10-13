@@ -1,7 +1,7 @@
 import { useLanguage } from './language-provider';
 import { ScrollAnimation } from './scroll-animation';
 import { useQuery } from '@tanstack/react-query';
-import type { SiteContent } from '@shared/schema';
+import type { SiteContent, SiteSettings } from '@shared/schema';
 import { getContent, getTextStyle, getSectionStyle, getSectionOverlay, hasCustomBackground } from '@/lib/contentHelpers';
 import productionImage from '@assets/stock_images/modern_textile_facto_c0bf5f0d.jpg';
 
@@ -10,6 +10,10 @@ export function Production() {
 
   const { data: siteContent = [], isLoading } = useQuery<SiteContent[]>({
     queryKey: ['/api/site-content'],
+  });
+
+  const { data: settings } = useQuery<SiteSettings>({
+    queryKey: ['/api/content/settings'],
   });
 
   if (isLoading) {
@@ -60,7 +64,7 @@ export function Production() {
               <div className="aspect-[4/3] rounded-lg overflow-hidden">
                 <img
                   src={productionImage}
-                  alt="Batyr Production"
+                  alt={`${settings?.companyName || 'Batyr'} Production`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -82,8 +86,8 @@ export function Production() {
               <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p className="text-lg" style={getTextStyle(siteContent, 'about.content')}>
                   {content || t(
-                    'Швейная фабрика Batyr оснащена современным оборудованием и укомплектована опытными специалистами. Мы специализируемся на пошиве премиальных блузок с безупречным качеством исполнения.',
-                    'Batyr sewing factory is equipped with modern equipment and staffed with experienced specialists. We specialize in sewing premium blouses with impeccable quality.'
+                    `Швейная фабрика ${settings?.companyName || 'Batyr'} оснащена современным оборудованием и укомплектована опытными специалистами. Мы специализируемся на пошиве премиальных блузок с безупречным качеством исполнения.`,
+                    `${settings?.companyName || 'Batyr'} sewing factory is equipped with modern equipment and staffed with experienced specialists. We specialize in sewing premium blouses with impeccable quality.`
                   )}
                 </p>
               </div>

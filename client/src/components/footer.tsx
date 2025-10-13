@@ -16,7 +16,9 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
           {/* Company Info */}
           <div className="space-y-4">
-            <h3 className="text-2xl font-heading font-bold gradient-text-primary">BATYR</h3>
+            <h3 className="text-2xl font-heading font-bold gradient-text-primary">
+              {settings?.companyName || 'BATYR'}
+            </h3>
             <p className="text-muted-foreground">
               {t(
                 'Швейная фабрика премиальных блузок. Качество на каждом этапе производства.',
@@ -79,7 +81,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-border text-center text-sm text-muted-foreground">
-          <p>© 2025 Batyr. {t('Все права защищены.', 'All rights reserved.')}</p>
+          <p>© 2025 {settings?.companyName || 'Batyr'}. {t('Все права защищены.', 'All rights reserved.')}</p>
         </div>
       </div>
     </footer>
