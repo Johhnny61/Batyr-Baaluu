@@ -39,16 +39,16 @@ export default function RequestsView() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-heading font-bold" data-testid="heading-requests">
-          Requests Management
+          Управление запросами
         </h2>
-        <p className="text-muted-foreground">View and manage customer requests</p>
+        <p className="text-muted-foreground">Просмотр и управление запросами клиентов</p>
       </div>
 
       <Tabs defaultValue="catalog" className="w-full">
         <TabsList className="grid w-full max-w-md grid-cols-2">
           <TabsTrigger value="catalog" data-testid="tab-catalog">
             <FileText className="mr-2 h-4 w-4" />
-            Catalog Requests
+            Запросы каталога
             {catalogRequests && catalogRequests.length > 0 && (
               <Badge variant="secondary" className="ml-2">
                 {catalogRequests.length}
@@ -57,7 +57,7 @@ export default function RequestsView() {
           </TabsTrigger>
           <TabsTrigger value="contact" data-testid="tab-contact">
             <Mail className="mr-2 h-4 w-4" />
-            Contact Requests
+            Контактные запросы
             {contactRequests && contactRequests.length > 0 && (
               <Badge variant="secondary" className="ml-2">
                 {contactRequests.length}
@@ -69,7 +69,7 @@ export default function RequestsView() {
         <TabsContent value="catalog" className="space-y-4 mt-6">
           {catalogRequests && catalogRequests.length === 0 ? (
             <Card className="p-12 text-center">
-              <p className="text-muted-foreground">No catalog requests yet</p>
+              <p className="text-muted-foreground">Пока нет запросов каталога</p>
             </Card>
           ) : (
             <div className="space-y-4">
@@ -85,7 +85,7 @@ export default function RequestsView() {
                         {formatDate(request.createdAt)}
                       </div>
                     </div>
-                    <Badge variant="secondary">Catalog Request</Badge>
+                    <Badge variant="secondary">Запрос каталога</Badge>
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center text-sm">
@@ -118,7 +118,7 @@ export default function RequestsView() {
         <TabsContent value="contact" className="space-y-4 mt-6">
           {contactRequests && contactRequests.length === 0 ? (
             <Card className="p-12 text-center">
-              <p className="text-muted-foreground">No contact requests yet</p>
+              <p className="text-muted-foreground">Пока нет контактных запросов</p>
             </Card>
           ) : (
             <div className="space-y-4">
@@ -134,7 +134,7 @@ export default function RequestsView() {
                         {formatDate(request.createdAt)}
                       </div>
                     </div>
-                    <Badge variant="secondary">Contact Request</Badge>
+                    <Badge variant="secondary">Контактный запрос</Badge>
                   </div>
                   <div className="space-y-3">
                     <div className="flex items-center text-sm">
@@ -159,7 +159,7 @@ export default function RequestsView() {
                     </div>
                     {request.message && (
                       <div className="mt-3 pt-3 border-t">
-                        <p className="text-sm font-medium mb-1">Message:</p>
+                        <p className="text-sm font-medium mb-1">Сообщение:</p>
                         <p className="text-sm text-muted-foreground whitespace-pre-wrap" data-testid={`text-message-${request.id}`}>
                           {request.message}
                         </p>

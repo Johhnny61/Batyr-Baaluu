@@ -1,13 +1,58 @@
 import { useLanguage } from './language-provider';
 import { ScrollAnimation } from './scroll-animation';
+import { useQuery } from '@tanstack/react-query';
+import type { SiteContent } from '@shared/schema';
+import { getContent, getTextStyle, getSectionStyle, getSectionOverlay, hasCustomBackground } from '@/lib/contentHelpers';
 import productionImage from '@assets/stock_images/modern_textile_facto_c0bf5f0d.jpg';
 
 export function Production() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+
+  const { data: siteContent = [], isLoading } = useQuery<SiteContent[]>({
+    queryKey: ['/api/site-content'],
+  });
+
+  if (isLoading) {
+    return (
+      <section className="py-16 md:py-24 lg:py-32 bg-card animate-pulse">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+            <div className="h-96 bg-muted rounded-lg" />
+            <div className="space-y-4">
+              <div className="h-12 bg-muted rounded w-1/2" />
+              <div className="h-24 bg-muted rounded" />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const title = getContent(siteContent, 'about.title', language);
+  const content = getContent(siteContent, 'about.content', language);
+  
+  // Stats
+  const stat1Value = getContent(siteContent, 'about.stat1.value', language);
+  const stat1Label = getContent(siteContent, 'about.stat1.label', language);
+  const stat2Value = getContent(siteContent, 'about.stat2.value', language);
+  const stat2Label = getContent(siteContent, 'about.stat2.label', language);
+  const stat3Value = getContent(siteContent, 'about.stat3.value', language);
+  const stat3Label = getContent(siteContent, 'about.stat3.label', language);
 
   return (
-    <section id="about" className="py-16 md:py-24 lg:py-32 bg-card">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+    <section 
+      id="about" 
+      className={`relative py-16 md:py-24 lg:py-32 ${
+        !hasCustomBackground(siteContent, 'about.title') 
+          ? 'bg-card' 
+          : ''
+      }`}
+      style={getSectionStyle(siteContent, 'about.title')}
+    >
+      {/* Overlay */}
+      {getSectionOverlay(siteContent, 'about.title')}
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           {/* Image */}
           <ScrollAnimation animation="fade-right">
@@ -26,52 +71,68 @@ export function Production() {
           {/* Content */}
           <ScrollAnimation animation="fade-left">
             <div className="space-y-6 order-1 lg:order-2">
-              <h2 className="text-4xl md:text-5xl font-heading font-bold" data-testid="heading-production">
-                {t('О нас', 'About Us')}
+              <h2 
+                className="text-4xl md:text-5xl font-heading font-bold" 
+                data-testid="heading-production"
+                style={getTextStyle(siteContent, 'about.title')}
+              >
+                {title || t('О нас', 'About Us')}
               </h2>
             
-            <div className="space-y-4 text-muted-foreground leading-relaxed">
-              <p className="text-lg">
-                {t(
-                  'Швейная фабрика Batyr оснащена современным оборудованием и укомплектована опытными специалистами. Мы специализируемся на пошиве премиальных блузок с безупречным качеством исполнения.',
-                  'Batyr sewing factory is equipped with modern equipment and staffed with experienced specialists. We specialize in sewing premium blouses with impeccable quality.'
-                )}
-              </p>
-              <p>
-                {t(
-                  'Наше производство позволяет выполнять заказы любого объема — от небольших партий до крупных промышленных заказов. Каждое изделие проходит многоступенчатый контроль качества.',
-                  'Our production allows us to fulfill orders of any volume - from small batches to large industrial orders. Each product undergoes multi-stage quality control.'
-                )}
-              </p>
-              <p>
-                {t(
-                  'Мы используем только качественные материалы и современные технологии пошива, что позволяет создавать изделия, соответствующие самым высоким стандартам.',
-                  'We use only quality materials and modern sewing technologies, which allows us to create products that meet the highest standards.'
-                )}
-              </p>
-            </div>
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
+                <p className="text-lg" style={getTextStyle(siteContent, 'about.content')}>
+                  {content || t(
+                    'Швейная фабрика Batyr оснащена современным оборудованием и укомплектована опытными специалистами. Мы специализируемся на пошиве премиальных блузок с безупречным качеством исполнения.',
+                    'Batyr sewing factory is equipped with modern equipment and staffed with experienced specialists. We specialize in sewing premium blouses with impeccable quality.'
+                  )}
+                </p>
+              </div>
 
-            {/* Stats */}
-            <div className="grid grid-cols-3 gap-6 pt-6">
-              <div className="text-center">
-                <div className="text-3xl md:text-4xl font-heading font-bold gradient-text-primary">15+</div>
-                <div className="text-sm text-muted-foreground mt-2">
-                  {t('лет опыта', 'years experience')}
+              {/* Stats */}
+              <div className="grid grid-cols-3 gap-6 pt-6">
+                <div className="text-center">
+                  <div 
+                    className="text-3xl md:text-4xl font-heading font-bold gradient-text-primary"
+                    style={getTextStyle(siteContent, 'about.stat1.value')}
+                  >
+                    {stat1Value || '15+'}
+                  </div>
+                  <div 
+                    className="text-sm text-muted-foreground mt-2"
+                    style={getTextStyle(siteContent, 'about.stat1.label')}
+                  >
+                    {stat1Label || t('лет опыта', 'years experience')}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div 
+                    className="text-3xl md:text-4xl font-heading font-bold gradient-text-primary"
+                    style={getTextStyle(siteContent, 'about.stat2.value')}
+                  >
+                    {stat2Value || '500+'}
+                  </div>
+                  <div 
+                    className="text-sm text-muted-foreground mt-2"
+                    style={getTextStyle(siteContent, 'about.stat2.label')}
+                  >
+                    {stat2Label || t('проектов', 'projects')}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div 
+                    className="text-3xl md:text-4xl font-heading font-bold gradient-text-primary"
+                    style={getTextStyle(siteContent, 'about.stat3.value')}
+                  >
+                    {stat3Value || '50+'}
+                  </div>
+                  <div 
+                    className="text-sm text-muted-foreground mt-2"
+                    style={getTextStyle(siteContent, 'about.stat3.label')}
+                  >
+                    {stat3Label || t('сотрудников', 'employees')}
+                  </div>
                 </div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl md:text-4xl font-heading font-bold gradient-text-primary">500+</div>
-                <div className="text-sm text-muted-foreground mt-2">
-                  {t('проектов', 'projects')}
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl md:text-4xl font-heading font-bold gradient-text-primary">50+</div>
-                <div className="text-sm text-muted-foreground mt-2">
-                  {t('сотрудников', 'employees')}
-                </div>
-              </div>
-            </div>
             </div>
           </ScrollAnimation>
         </div>

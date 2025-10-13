@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Send, Mail, Phone, MapPin } from 'lucide-react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,6 +9,7 @@ import { useLanguage } from './language-provider';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollAnimation } from './scroll-animation';
 import { apiRequest } from '@/lib/queryClient';
+import type { SiteSettings } from '@shared/schema';
 
 export function ContactForm() {
   const { t } = useLanguage();
@@ -18,6 +19,10 @@ export function ContactForm() {
     phone: '',
     email: '',
     message: '',
+  });
+
+  const { data: settings } = useQuery<SiteSettings>({
+    queryKey: ['/api/content/settings'],
   });
 
   const mutation = useMutation({
@@ -61,19 +66,19 @@ export function ContactForm() {
     {
       icon: Phone,
       title: t('Телефон', 'Phone'),
-      value: '+7 (___) ___-__-__',
-      href: 'tel:+1234567890',
+      value: settings?.phoneNumber || '+7 (___) ___-__-__',
+      href: settings?.phoneNumber ? `tel:${settings.phoneNumber.replace(/[^0-9+]/g, '')}` : 'tel:+1234567890',
     },
     {
       icon: Mail,
       title: 'Email',
-      value: 'info@batyr.com',
-      href: 'mailto:info@batyr.com',
+      value: settings?.email || 'info@batyr.com',
+      href: settings?.email ? `mailto:${settings.email}` : 'mailto:info@batyr.com',
     },
     {
       icon: MapPin,
       title: t('Адрес', 'Address'),
-      value: t('Адрес производства', 'Production address'),
+      value: settings?.address || t('Адрес производства', 'Production address'),
       href: '#',
     },
   ];

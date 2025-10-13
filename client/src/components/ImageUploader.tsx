@@ -4,7 +4,7 @@ import { DashboardModal } from "@uppy/react";
 import AwsS3 from "@uppy/aws-s3";
 import type { UploadResult } from "@uppy/core";
 import { Button } from "@/components/ui/button";
-import { Upload } from "lucide-react";
+import { ImagePlus } from "lucide-react";
 
 interface ImageUploaderProps {
   onUploadComplete: (url: string) => void;
@@ -15,7 +15,7 @@ interface ImageUploaderProps {
 
 export function ImageUploader({
   onUploadComplete,
-  buttonText = "Upload Image",
+  buttonText = "Загрузить изображение",
   buttonVariant = "outline",
   className,
 }: ImageUploaderProps) {
@@ -72,7 +72,7 @@ export function ImageUploader({
         onClick={() => setShowModal(true)}
         className={className}
       >
-        <Upload className="mr-2 h-4 w-4" />
+        <ImagePlus className="mr-2 h-5 w-5" />
         {buttonText}
       </Button>
 

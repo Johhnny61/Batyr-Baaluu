@@ -3,31 +3,37 @@ import { MessageCircle, X, Send, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from './language-provider';
 import { SiTelegram, SiWhatsapp } from 'react-icons/si';
+import { useQuery } from '@tanstack/react-query';
+import type { SiteSettings } from '@shared/schema';
 
 export function FloatingContactButton() {
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useLanguage();
+
+  const { data: settings } = useQuery<SiteSettings>({
+    queryKey: ['/api/content/settings'],
+  });
 
   const contactOptions = [
     {
       icon: SiTelegram,
       label: 'Telegram',
       testId: 'telegram',
-      href: 'https://t.me/batyr',
+      href: settings?.telegramUsername ? `https://t.me/${settings.telegramUsername}` : 'https://t.me/batyr',
       color: 'from-blue-500 to-blue-600',
     },
     {
       icon: SiWhatsapp,
       label: 'WhatsApp',
       testId: 'whatsapp',
-      href: 'https://wa.me/1234567890',
+      href: settings?.whatsappNumber ? `https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}` : 'https://wa.me/1234567890',
       color: 'from-green-500 to-green-600',
     },
     {
       icon: Phone,
       label: t('Позвонить', 'Call'),
       testId: 'call',
-      href: 'tel:+1234567890',
+      href: settings?.phoneNumber ? `tel:${settings.phoneNumber.replace(/[^0-9+]/g, '')}` : 'tel:+1234567890',
       color: 'from-purple-500 to-purple-600',
     },
   ];

@@ -25,27 +25,27 @@ import SettingsPage from './admin/settings';
 
 const menuItems = [
   {
-    title: 'Dashboard',
+    title: 'Панель управления',
     url: '/admin',
     icon: LayoutDashboard,
   },
   {
-    title: 'Content',
+    title: 'Контент',
     url: '/admin/content',
     icon: FileEdit,
   },
   {
-    title: 'Collections',
+    title: 'Коллекции',
     url: '/admin/collections',
     icon: Package,
   },
   {
-    title: 'Requests',
+    title: 'Запросы',
     url: '/admin/requests',
     icon: Mail,
   },
   {
-    title: 'Settings',
+    title: 'Настройки',
     url: '/admin/settings',
     icon: Settings,
   },
@@ -63,13 +63,13 @@ function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="p-4 border-b">
         <div className="space-y-1">
-          <h2 className="text-lg font-heading font-bold">Batyr Admin</h2>
-          <p className="text-xs text-muted-foreground">Logged in as {user?.username}</p>
+          <h2 className="text-lg font-heading font-bold">Batyr Админ</h2>
+          <p className="text-xs text-muted-foreground">Вы вошли как {user?.username}</p>
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Management</SidebarGroupLabel>
+          <SidebarGroupLabel>Управление</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => (
@@ -94,7 +94,7 @@ function AppSidebar() {
           data-testid="button-logout"
         >
           <LogOut className="mr-2 h-4 w-4" />
-          Logout
+          Выйти
         </Button>
       </SidebarFooter>
     </Sidebar>
@@ -116,7 +116,7 @@ export default function AdminPanel() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">Загрузка...</p>
         </div>
       </div>
     );
@@ -138,7 +138,7 @@ export default function AdminPanel() {
         <div className="flex flex-col flex-1 overflow-hidden">
           <header className="flex items-center justify-between p-4 border-b bg-background">
             <SidebarTrigger data-testid="button-sidebar-toggle" />
-            <h1 className="text-xl font-heading font-bold">Admin Panel</h1>
+            <h1 className="text-xl font-heading font-bold">Панель администратора</h1>
             <div className="w-10" />
           </header>
           <main className="flex-1 overflow-auto bg-muted/20">

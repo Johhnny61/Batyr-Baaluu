@@ -46,11 +46,11 @@ export default function CollectionsManagement() {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
       setIsAddDialogOpen(false);
-      toast({ title: 'Collection created successfully' });
+      toast({ title: 'Коллекция успешно создана' });
     },
     onError: (error: any) => {
       toast({
-        title: 'Failed to create collection',
+        title: 'Не удалось создать коллекцию',
         description: error.message,
         variant: 'destructive',
       });
@@ -67,11 +67,11 @@ export default function CollectionsManagement() {
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
       setIsEditDialogOpen(false);
       setEditingCollection(null);
-      toast({ title: 'Collection updated successfully' });
+      toast({ title: 'Коллекция успешно обновлена' });
     },
     onError: (error: any) => {
       toast({
-        title: 'Failed to update collection',
+        title: 'Не удалось обновить коллекцию',
         description: error.message,
         variant: 'destructive',
       });
@@ -87,11 +87,11 @@ export default function CollectionsManagement() {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
       setDeleteCollectionId(null);
-      toast({ title: 'Collection deleted successfully' });
+      toast({ title: 'Коллекция успешно удалена' });
     },
     onError: (error: any) => {
       toast({
-        title: 'Failed to delete collection',
+        title: 'Не удалось удалить коллекцию',
         description: error.message,
         variant: 'destructive',
       });
@@ -145,39 +145,39 @@ export default function CollectionsManagement() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-heading font-bold" data-testid="heading-collections">
-            Collections Management
+            Управление коллекциями
           </h2>
-          <p className="text-muted-foreground">Manage your blouse collections</p>
+          <p className="text-muted-foreground">Управляйте вашими коллекциями блузок</p>
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>
             <Button data-testid="button-add-collection">
               <Plus className="mr-2 h-4 w-4" />
-              Add Collection
+              Добавить коллекцию
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Create New Collection</DialogTitle>
+              <DialogTitle>Создать новую коллекцию</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="nameEn" className="text-sm font-medium">
-                    Name (English)
+                    Название (английский)
                   </label>
                   <Input id="nameEn" name="nameEn" required data-testid="input-name-en" />
                 </div>
                 <div className="space-y-2">
                   <label htmlFor="nameRu" className="text-sm font-medium">
-                    Name (Russian)
+                    Название (русский)
                   </label>
                   <Input id="nameRu" name="nameRu" required data-testid="input-name-ru" />
                 </div>
               </div>
               <div className="space-y-2">
                 <label htmlFor="descriptionEn" className="text-sm font-medium">
-                  Description (English)
+                  Описание (английский)
                 </label>
                 <Textarea
                   id="descriptionEn"
@@ -188,7 +188,7 @@ export default function CollectionsManagement() {
               </div>
               <div className="space-y-2">
                 <label htmlFor="descriptionRu" className="text-sm font-medium">
-                  Description (Russian)
+                  Описание (русский)
                 </label>
                 <Textarea
                   id="descriptionRu"
@@ -199,7 +199,7 @@ export default function CollectionsManagement() {
               </div>
               <div className="space-y-2">
                 <label htmlFor="images" className="text-sm font-medium">
-                  Images (one URL per line)
+                  Изображения (один URL на строку)
                 </label>
                 <Textarea
                   id="images"
@@ -216,10 +216,10 @@ export default function CollectionsManagement() {
                   onClick={() => setIsAddDialogOpen(false)}
                   data-testid="button-cancel"
                 >
-                  Cancel
+                  Отмена
                 </Button>
                 <Button type="submit" disabled={createMutation.isPending} data-testid="button-submit">
-                  {createMutation.isPending ? 'Creating...' : 'Create Collection'}
+                  {createMutation.isPending ? 'Создание...' : 'Создать коллекцию'}
                 </Button>
               </div>
             </form>
@@ -229,7 +229,7 @@ export default function CollectionsManagement() {
 
       {collections && collections.length === 0 ? (
         <Card className="p-12 text-center">
-          <p className="text-muted-foreground">No collections yet. Add your first collection!</p>
+          <p className="text-muted-foreground">Пока нет коллекций. Добавьте вашу первую коллекцию!</p>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -264,7 +264,7 @@ export default function CollectionsManagement() {
                     data-testid={`button-edit-${collection.id}`}
                   >
                     <Edit className="mr-2 h-3 w-3" />
-                    Edit
+                    Редактировать
                   </Button>
                   <Button
                     variant="outline"
@@ -274,7 +274,7 @@ export default function CollectionsManagement() {
                     data-testid={`button-delete-${collection.id}`}
                   >
                     <Trash2 className="mr-2 h-3 w-3" />
-                    Delete
+                    Удалить
                   </Button>
                 </div>
               </div>
@@ -287,14 +287,14 @@ export default function CollectionsManagement() {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit Collection</DialogTitle>
+            <DialogTitle>Редактировать коллекцию</DialogTitle>
           </DialogHeader>
           {editingCollection && (
             <form onSubmit={handleEdit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="edit-nameEn" className="text-sm font-medium">
-                    Name (English)
+                    Название (английский)
                   </label>
                   <Input
                     id="edit-nameEn"
@@ -306,7 +306,7 @@ export default function CollectionsManagement() {
                 </div>
                 <div className="space-y-2">
                   <label htmlFor="edit-nameRu" className="text-sm font-medium">
-                    Name (Russian)
+                    Название (русский)
                   </label>
                   <Input
                     id="edit-nameRu"
@@ -319,7 +319,7 @@ export default function CollectionsManagement() {
               </div>
               <div className="space-y-2">
                 <label htmlFor="edit-descriptionEn" className="text-sm font-medium">
-                  Description (English)
+                  Описание (английский)
                 </label>
                 <Textarea
                   id="edit-descriptionEn"
@@ -331,7 +331,7 @@ export default function CollectionsManagement() {
               </div>
               <div className="space-y-2">
                 <label htmlFor="edit-descriptionRu" className="text-sm font-medium">
-                  Description (Russian)
+                  Описание (русский)
                 </label>
                 <Textarea
                   id="edit-descriptionRu"
@@ -343,7 +343,7 @@ export default function CollectionsManagement() {
               </div>
               <div className="space-y-2">
                 <label htmlFor="edit-images" className="text-sm font-medium">
-                  Images (one URL per line)
+                  Изображения (один URL на строку)
                 </label>
                 <Textarea
                   id="edit-images"
@@ -363,10 +363,10 @@ export default function CollectionsManagement() {
                   }}
                   data-testid="button-edit-cancel"
                 >
-                  Cancel
+                  Отмена
                 </Button>
                 <Button type="submit" disabled={updateMutation.isPending} data-testid="button-edit-submit">
-                  {updateMutation.isPending ? 'Updating...' : 'Update Collection'}
+                  {updateMutation.isPending ? 'Обновление...' : 'Обновить коллекцию'}
                 </Button>
               </div>
             </form>
@@ -378,19 +378,19 @@ export default function CollectionsManagement() {
       <AlertDialog open={!!deleteCollectionId} onOpenChange={() => setDeleteCollectionId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>Вы уверены?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete this collection. This action cannot be undone.
+              Это действие безвозвратно удалит коллекцию. Отменить это действие будет невозможно.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel data-testid="button-delete-cancel">Cancel</AlertDialogCancel>
+            <AlertDialogCancel data-testid="button-delete-cancel">Отмена</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => deleteCollectionId && deleteMutation.mutate(deleteCollectionId)}
               className="bg-destructive hover:bg-destructive/90"
               data-testid="button-delete-confirm"
             >
-              Delete
+              Удалить
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
