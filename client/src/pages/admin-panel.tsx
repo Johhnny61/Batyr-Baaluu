@@ -16,16 +16,23 @@ import {
   SidebarFooter,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { LayoutDashboard, Package, Mail, LogOut, Loader2 } from 'lucide-react';
+import { LayoutDashboard, Package, Mail, LogOut, Loader2, FileEdit, Settings } from 'lucide-react';
 import CollectionsManagement from './admin/collections-management';
 import RequestsView from './admin/requests-view';
 import AdminDashboard from './admin/dashboard';
+import ContentManagement from './admin/content-management';
+import SettingsPage from './admin/settings';
 
 const menuItems = [
   {
     title: 'Dashboard',
     url: '/admin',
     icon: LayoutDashboard,
+  },
+  {
+    title: 'Content',
+    url: '/admin/content',
+    icon: FileEdit,
   },
   {
     title: 'Collections',
@@ -36,6 +43,11 @@ const menuItems = [
     title: 'Requests',
     url: '/admin/requests',
     icon: Mail,
+  },
+  {
+    title: 'Settings',
+    url: '/admin/settings',
+    icon: Settings,
   },
 ];
 
@@ -129,11 +141,13 @@ export default function AdminPanel() {
             <h1 className="text-xl font-heading font-bold">Admin Panel</h1>
             <div className="w-10" />
           </header>
-          <main className="flex-1 overflow-auto p-6 bg-muted/20">
+          <main className="flex-1 overflow-auto bg-muted/20">
             <Switch>
               <Route path="/admin" component={AdminDashboard} />
+              <Route path="/admin/content" component={ContentManagement} />
               <Route path="/admin/collections" component={CollectionsManagement} />
               <Route path="/admin/requests" component={RequestsView} />
+              <Route path="/admin/settings" component={SettingsPage} />
             </Switch>
           </main>
         </div>

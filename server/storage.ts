@@ -7,19 +7,35 @@ import {
   type InsertCatalogRequest,
   type ContactRequest,
   type InsertContactRequest,
+  type HeroSection,
+  type InsertHeroSection,
+  type AboutSection,
+  type InsertAboutSection,
+  type WhyUsItem,
+  type InsertWhyUsItem,
+  type WorkStep,
+  type InsertWorkStep,
+  type SiteSettings,
+  type InsertSiteSettings,
   users,
   collections,
   catalogRequests,
-  contactRequests
+  contactRequests,
+  heroSection,
+  aboutSection,
+  whyUsItems,
+  workSteps,
+  siteSettings
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, asc } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUserPassword(id: string, hashedPassword: string): Promise<User | undefined>;
   
   // Collection methods
   getAllCollections(): Promise<Collection[]>;
@@ -36,6 +52,32 @@ export interface IStorage {
   // Contact request methods
   createContactRequest(request: InsertContactRequest): Promise<ContactRequest>;
   getAllContactRequests(): Promise<ContactRequest[]>;
+  
+  // Hero section methods
+  getHeroSection(): Promise<HeroSection | undefined>;
+  updateHeroSection(id: string, data: Partial<InsertHeroSection>): Promise<HeroSection | undefined>;
+  
+  // About section methods
+  getAboutSection(): Promise<AboutSection | undefined>;
+  updateAboutSection(id: string, data: Partial<InsertAboutSection>): Promise<AboutSection | undefined>;
+  
+  // Why Us items methods
+  getAllWhyUsItems(): Promise<WhyUsItem[]>;
+  getWhyUsItem(id: string): Promise<WhyUsItem | undefined>;
+  createWhyUsItem(item: InsertWhyUsItem): Promise<WhyUsItem>;
+  updateWhyUsItem(id: string, item: Partial<InsertWhyUsItem>): Promise<WhyUsItem | undefined>;
+  deleteWhyUsItem(id: string): Promise<boolean>;
+  
+  // Work steps methods
+  getAllWorkSteps(): Promise<WorkStep[]>;
+  getWorkStep(id: string): Promise<WorkStep | undefined>;
+  createWorkStep(step: InsertWorkStep): Promise<WorkStep>;
+  updateWorkStep(id: string, step: Partial<InsertWorkStep>): Promise<WorkStep | undefined>;
+  deleteWorkStep(id: string): Promise<boolean>;
+  
+  // Site settings methods
+  getSiteSettings(): Promise<SiteSettings | undefined>;
+  updateSiteSettings(id: string, settings: Partial<InsertSiteSettings>): Promise<SiteSettings | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -108,6 +150,112 @@ export class DatabaseStorage implements IStorage {
 
   async getAllContactRequests(): Promise<ContactRequest[]> {
     return await db.select().from(contactRequests).orderBy(desc(contactRequests.createdAt));
+  }
+
+  async updateUserPassword(id: string, hashedPassword: string): Promise<User | undefined> {
+    const result = await db.update(users)
+      .set({ password: hashedPassword })
+      .where(eq(users.id, id))
+      .returning();
+    return result[0];
+  }
+
+  // Hero section methods
+  async getHeroSection(): Promise<HeroSection | undefined> {
+    const result = await db.select().from(heroSection).limit(1);
+    return result[0];
+  }
+
+  async updateHeroSection(id: string, data: Partial<InsertHeroSection>): Promise<HeroSection | undefined> {
+    const result = await db.update(heroSection)
+      .set(data)
+      .where(eq(heroSection.id, id))
+      .returning();
+    return result[0];
+  }
+
+  // About section methods
+  async getAboutSection(): Promise<AboutSection | undefined> {
+    const result = await db.select().from(aboutSection).limit(1);
+    return result[0];
+  }
+
+  async updateAboutSection(id: string, data: Partial<InsertAboutSection>): Promise<AboutSection | undefined> {
+    const result = await db.update(aboutSection)
+      .set(data)
+      .where(eq(aboutSection.id, id))
+      .returning();
+    return result[0];
+  }
+
+  // Why Us items methods
+  async getAllWhyUsItems(): Promise<WhyUsItem[]> {
+    return await db.select().from(whyUsItems).orderBy(asc(whyUsItems.orderIndex));
+  }
+
+  async getWhyUsItem(id: string): Promise<WhyUsItem | undefined> {
+    const result = await db.select().from(whyUsItems).where(eq(whyUsItems.id, id)).limit(1);
+    return result[0];
+  }
+
+  async createWhyUsItem(item: InsertWhyUsItem): Promise<WhyUsItem> {
+    const result = await db.insert(whyUsItems).values(item).returning();
+    return result[0];
+  }
+
+  async updateWhyUsItem(id: string, item: Partial<InsertWhyUsItem>): Promise<WhyUsItem | undefined> {
+    const result = await db.update(whyUsItems)
+      .set(item)
+      .where(eq(whyUsItems.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteWhyUsItem(id: string): Promise<boolean> {
+    const result = await db.delete(whyUsItems).where(eq(whyUsItems.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Work steps methods
+  async getAllWorkSteps(): Promise<WorkStep[]> {
+    return await db.select().from(workSteps).orderBy(asc(workSteps.orderIndex));
+  }
+
+  async getWorkStep(id: string): Promise<WorkStep | undefined> {
+    const result = await db.select().from(workSteps).where(eq(workSteps.id, id)).limit(1);
+    return result[0];
+  }
+
+  async createWorkStep(step: InsertWorkStep): Promise<WorkStep> {
+    const result = await db.insert(workSteps).values(step).returning();
+    return result[0];
+  }
+
+  async updateWorkStep(id: string, step: Partial<InsertWorkStep>): Promise<WorkStep | undefined> {
+    const result = await db.update(workSteps)
+      .set(step)
+      .where(eq(workSteps.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteWorkStep(id: string): Promise<boolean> {
+    const result = await db.delete(workSteps).where(eq(workSteps.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Site settings methods
+  async getSiteSettings(): Promise<SiteSettings | undefined> {
+    const result = await db.select().from(siteSettings).limit(1);
+    return result[0];
+  }
+
+  async updateSiteSettings(id: string, settings: Partial<InsertSiteSettings>): Promise<SiteSettings | undefined> {
+    const result = await db.update(siteSettings)
+      .set(settings)
+      .where(eq(siteSettings.id, id))
+      .returning();
+    return result[0];
   }
 }
 

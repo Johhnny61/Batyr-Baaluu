@@ -9,9 +9,16 @@ Batyr is a premium blouse manufacturing website featuring a bilingual (Russian/E
 ✅ **Production Ready** - All core features implemented and tested:
 - Public-facing bilingual website with collections display and contact forms
 - Complete admin panel with authentication, collections CRUD, and requests viewing
+- **NEW**: CMS functionality for managing all website sections (Hero, About, Why Us, Work Steps)
+- **NEW**: Settings management for site configuration, contact info, and admin credentials
 - Real-time data persistence with PostgreSQL database
 - Session-based authentication with bcrypt password hashing
 - End-to-end tested admin workflows
+
+⚠️ **In Progress**:
+- Frontend components loading content from database (currently using hardcoded data)
+- Loading animations for database-driven content
+- Telegram bot integration for form notifications
 
 ## User Preferences
 
@@ -65,9 +72,9 @@ Preferred communication style: Simple, everyday language.
 **Storage Pattern**: Abstract storage interface (`IStorage`) provides a clean data access layer. Production uses `DatabaseStorage` with PostgreSQL via Drizzle ORM for all operations.
 
 **API Design**: RESTful API structure with `/api` prefix for all endpoints:
-- **Public endpoints**: GET /api/collections (active collections), POST /api/catalog-requests, POST /api/contact-requests
-- **Admin endpoints** (protected): Full collections CRUD, GET stats, view all requests
-- **Auth endpoints**: Login, logout, session check, admin initialization
+- **Public endpoints**: GET /api/collections (active collections), POST /api/catalog-requests, POST /api/contact-requests, GET /api/content/* (hero, about, why-us, work-steps, settings)
+- **Admin endpoints** (protected): Full collections CRUD, GET stats, view all requests, Content management (PATCH hero, about, why-us items, work-steps), Settings management
+- **Auth endpoints**: Login, logout, session check, admin initialization, content initialization
 
 ### Authentication & Authorization
 
@@ -90,6 +97,11 @@ Preferred communication style: Simple, everyday language.
 - **collections**: id (UUID), nameEn, nameRu, descriptionEn, descriptionRu, images (text[]), isActive (boolean), createdAt
 - **catalogRequests**: id (UUID), name, email, phone, createdAt
 - **contactRequests**: id (UUID), name, email, phone, message (optional), createdAt
+- **heroSection** (singleton): id (UUID), titleRu, titleEn, subtitleRu, subtitleEn, backgroundImage, overlayColor, overlayBlur
+- **aboutSection** (singleton): id (UUID), titleRu, titleEn, contentRu, contentEn, image
+- **whyUsItems**: id (UUID), titleRu, titleEn, descriptionRu, descriptionEn, icon, displayOrder
+- **workSteps**: id (UUID), titleRu, titleEn, descriptionRu, descriptionEn, stepNumber
+- **siteSettings** (singleton): id (UUID), phoneNumber, whatsappNumber, telegramUsername, email, address, companyName, telegramBotToken, telegramChatId
 
 **Design Considerations**:
 - UUID-based primary keys for better distribution and security
@@ -166,6 +178,19 @@ Preferred communication style: Simple, everyday language.
 - **Delete**: Alert dialog confirmation before permanent deletion
 - **Features**: Real-time cache invalidation, toast notifications, loading states
 
+### Content Management (/admin - Content tab) **NEW**
+- **Hero Section**: Edit main hero titles (RU/EN), subtitles, background image, overlay effects (color, blur)
+- **About Section**: Edit about titles (RU/EN), content, and image
+- **Why Us Items**: Manage benefits list with titles, descriptions, icons, and display order. Create, edit, delete items
+- **Work Steps**: Manage process steps with titles, descriptions, and step numbers. Create, edit, delete steps
+- **Features**: Tabbed interface, real-time updates, bilingual content editing
+
+### Settings (/admin - Settings tab) **NEW**
+- **Site Settings**: Manage contact information (phone, WhatsApp, Telegram, email, address, company name)
+- **Telegram Integration**: Configure bot token and chat ID for form notifications (UI ready, integration pending)
+- **Admin Credentials**: Change admin password with current password verification
+- **Features**: Form validation, secure password updates, real-time cache invalidation
+
 ### Requests Viewing (/admin/requests)
 - **Tabbed Interface**: Separate tabs for catalog requests and contact requests
 - **Catalog Requests**: Display name, email, phone, submission date
@@ -190,9 +215,32 @@ POST   /api/contact-requests          # Submit contact request
 ### Auth Endpoints
 ```
 POST   /api/auth/init-admin          # Initialize default admin user (one-time)
+POST   /api/auth/init-content        # Initialize singleton content tables (hero, about, settings)
 POST   /api/auth/login               # Login with username/password
 POST   /api/auth/logout              # Logout and destroy session
 GET    /api/auth/check               # Check authentication status
+POST   /api/admin/change-password    # Change admin password (protected)
+```
+
+### Content Endpoints (Public)
+```
+GET    /api/content/hero             # Get hero section data
+GET    /api/content/about            # Get about section data
+GET    /api/content/why-us           # Get all why us items
+GET    /api/content/work-steps       # Get all work steps
+GET    /api/content/settings         # Get public site settings (contact info)
+```
+
+### Content Management Endpoints (Protected)
+```
+PATCH  /api/admin/content/hero/:id          # Update hero section
+PATCH  /api/admin/content/about/:id         # Update about section
+PATCH  /api/admin/content/why-us/:id        # Update why us item
+DELETE /api/admin/content/why-us/:id        # Delete why us item
+PATCH  /api/admin/content/work-steps/:id    # Update work step
+DELETE /api/admin/content/work-steps/:id    # Delete work step
+GET    /api/admin/settings                  # Get full site settings
+PATCH  /api/admin/settings/:id              # Update site settings
 ```
 
 ### Admin Endpoints (Protected)

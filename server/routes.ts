@@ -2,11 +2,20 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import bcrypt from "bcryptjs";
 import { storage } from "./storage";
+import { db } from "./db";
 import { requireAuth } from "./middleware/auth";
 import { 
   insertCollectionSchema, 
   insertCatalogRequestSchema, 
-  insertContactRequestSchema 
+  insertContactRequestSchema,
+  insertHeroSectionSchema,
+  insertAboutSectionSchema,
+  insertWhyUsItemSchema,
+  insertWorkStepSchema,
+  insertSiteSettingsSchema,
+  heroSection,
+  aboutSection,
+  siteSettings
 } from "@shared/schema";
 import { z } from "zod";
 import { fromZodError } from "zod-validation-error";
@@ -32,6 +41,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating admin user:", error);
       res.status(500).json({ error: "Failed to create admin user" });
+    }
+  });
+
+  // Initialize singleton content tables (hero, about, settings)
+  app.post("/api/auth/init-content", async (req, res) => {
+    try {
+      const results: any = {
+        hero: null,
+        about: null,
+        settings: null,
+      };
+
+      // Initialize hero section if empty
+      const existingHero = await storage.getHeroSection();
+      if (!existingHero) {
+        await db.insert(heroSection).values({
+          titleRu: "Элегантные блузки от Batyr",
+          titleEn: "Elegant Blouses by Batyr",
+          subtitleRu: "От идеи до готового изделия — проверенный процесс создания премиальной одежды",
+          subtitleEn: "From idea to finished product — a proven process of creating premium clothing",
+          backgroundImage: "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=1920",
+          overlayColor: "rgba(0, 0, 0, 0.4)",
+          overlayBlur: "0px",
+        });
+        results.hero = "created";
+      } else {
+        results.hero = "exists";
+      }
+
+      // Initialize about section if empty
+      const existingAbout = await storage.getAboutSection();
+      if (!existingAbout) {
+        await db.insert(aboutSection).values({
+          titleRu: "О нас",
+          titleEn: "About Us",
+          contentRu: "Швейная фабрика Batyr оснащена современным оборудованием и укомплектована опытными специалистами. Мы специализируемся на пошиве премиальных блузок с безупречным качеством исполнения.\n\nНаше производство позволяет выполнять заказы любого объема — от небольших партий до крупных промышленных заказов. Каждое изделие проходит многоступенчатый контроль качества.\n\nМы используем только качественные материалы и современные технологии пошива, что позволяет создавать изделия, соответствующие самым высоким стандартам.",
+          contentEn: "Batyr sewing factory is equipped with modern equipment and staffed with experienced specialists. We specialize in sewing premium blouses with impeccable quality.\n\nOur production allows us to fulfill orders of any volume - from small batches to large industrial orders. Each product undergoes multi-stage quality control.\n\nWe use only quality materials and modern sewing technologies, which allows us to create products that meet the highest standards.",
+          image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200",
+        });
+        results.about = "created";
+      } else {
+        results.about = "exists";
+      }
+
+      // Initialize site settings if empty
+      const existingSettings = await storage.getSiteSettings();
+      if (!existingSettings) {
+        await db.insert(siteSettings).values({
+          phoneNumber: "+7 (777) 123-45-67",
+          whatsappNumber: "+7 (777) 123-45-67",
+          telegramUsername: "@batyr_official",
+          email: "info@batyr.kz",
+          address: "Казахстан, г. Алматы",
+          companyName: "Batyr",
+        });
+        results.settings = "created";
+      } else {
+        results.settings = "exists";
+      }
+
+      res.json({ message: "Content initialized successfully", results });
+    } catch (error) {
+      console.error("Error initializing content:", error);
+      res.status(500).json({ error: "Failed to initialize content" });
     }
   });
 
@@ -283,6 +356,278 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching contact requests:", error);
       res.status(500).json({ error: "Failed to fetch contact requests" });
+    }
+  });
+
+  // Public content endpoints
+  app.get("/api/content/hero", async (req, res) => {
+    try {
+      const hero = await storage.getHeroSection();
+      if (!hero) {
+        return res.status(404).json({ error: "Hero section not found" });
+      }
+      res.json(hero);
+    } catch (error) {
+      console.error("Error fetching hero section:", error);
+      res.status(500).json({ error: "Failed to fetch hero section" });
+    }
+  });
+
+  app.get("/api/content/about", async (req, res) => {
+    try {
+      const about = await storage.getAboutSection();
+      if (!about) {
+        return res.status(404).json({ error: "About section not found" });
+      }
+      res.json(about);
+    } catch (error) {
+      console.error("Error fetching about section:", error);
+      res.status(500).json({ error: "Failed to fetch about section" });
+    }
+  });
+
+  app.get("/api/content/why-us", async (req, res) => {
+    try {
+      const items = await storage.getAllWhyUsItems();
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching why us items:", error);
+      res.status(500).json({ error: "Failed to fetch why us items" });
+    }
+  });
+
+  app.get("/api/content/work-steps", async (req, res) => {
+    try {
+      const steps = await storage.getAllWorkSteps();
+      res.json(steps);
+    } catch (error) {
+      console.error("Error fetching work steps:", error);
+      res.status(500).json({ error: "Failed to fetch work steps" });
+    }
+  });
+
+  app.get("/api/content/settings", async (req, res) => {
+    try {
+      const settings = await storage.getSiteSettings();
+      if (!settings) {
+        return res.status(404).json({ error: "Site settings not found" });
+      }
+      // Don't expose telegram bot token to public
+      const { telegramBotToken, telegramChatId, ...publicSettings } = settings;
+      res.json(publicSettings);
+    } catch (error) {
+      console.error("Error fetching site settings:", error);
+      res.status(500).json({ error: "Failed to fetch site settings" });
+    }
+  });
+
+  // Admin content management endpoints
+  app.patch("/api/admin/content/hero/:id", requireAuth, async (req, res) => {
+    try {
+      const validation = insertHeroSectionSchema.partial().safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          error: fromZodError(validation.error).message 
+        });
+      }
+
+      const hero = await storage.updateHeroSection(req.params.id, validation.data);
+      if (!hero) {
+        return res.status(404).json({ error: "Hero section not found" });
+      }
+      res.json(hero);
+    } catch (error) {
+      console.error("Error updating hero section:", error);
+      res.status(500).json({ error: "Failed to update hero section" });
+    }
+  });
+
+  app.patch("/api/admin/content/about/:id", requireAuth, async (req, res) => {
+    try {
+      const validation = insertAboutSectionSchema.partial().safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          error: fromZodError(validation.error).message 
+        });
+      }
+
+      const about = await storage.updateAboutSection(req.params.id, validation.data);
+      if (!about) {
+        return res.status(404).json({ error: "About section not found" });
+      }
+      res.json(about);
+    } catch (error) {
+      console.error("Error updating about section:", error);
+      res.status(500).json({ error: "Failed to update about section" });
+    }
+  });
+
+  // Why Us items admin endpoints
+  app.post("/api/admin/content/why-us", requireAuth, async (req, res) => {
+    try {
+      const validation = insertWhyUsItemSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          error: fromZodError(validation.error).message 
+        });
+      }
+
+      const item = await storage.createWhyUsItem(validation.data);
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Error creating why us item:", error);
+      res.status(500).json({ error: "Failed to create why us item" });
+    }
+  });
+
+  app.patch("/api/admin/content/why-us/:id", requireAuth, async (req, res) => {
+    try {
+      const validation = insertWhyUsItemSchema.partial().safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          error: fromZodError(validation.error).message 
+        });
+      }
+
+      const item = await storage.updateWhyUsItem(req.params.id, validation.data);
+      if (!item) {
+        return res.status(404).json({ error: "Why us item not found" });
+      }
+      res.json(item);
+    } catch (error) {
+      console.error("Error updating why us item:", error);
+      res.status(500).json({ error: "Failed to update why us item" });
+    }
+  });
+
+  app.delete("/api/admin/content/why-us/:id", requireAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteWhyUsItem(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Why us item not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting why us item:", error);
+      res.status(500).json({ error: "Failed to delete why us item" });
+    }
+  });
+
+  // Work steps admin endpoints
+  app.post("/api/admin/content/work-steps", requireAuth, async (req, res) => {
+    try {
+      const validation = insertWorkStepSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          error: fromZodError(validation.error).message 
+        });
+      }
+
+      const step = await storage.createWorkStep(validation.data);
+      res.status(201).json(step);
+    } catch (error) {
+      console.error("Error creating work step:", error);
+      res.status(500).json({ error: "Failed to create work step" });
+    }
+  });
+
+  app.patch("/api/admin/content/work-steps/:id", requireAuth, async (req, res) => {
+    try {
+      const validation = insertWorkStepSchema.partial().safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          error: fromZodError(validation.error).message 
+        });
+      }
+
+      const step = await storage.updateWorkStep(req.params.id, validation.data);
+      if (!step) {
+        return res.status(404).json({ error: "Work step not found" });
+      }
+      res.json(step);
+    } catch (error) {
+      console.error("Error updating work step:", error);
+      res.status(500).json({ error: "Failed to update work step" });
+    }
+  });
+
+  app.delete("/api/admin/content/work-steps/:id", requireAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteWorkStep(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Work step not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting work step:", error);
+      res.status(500).json({ error: "Failed to delete work step" });
+    }
+  });
+
+  // Site settings admin endpoints
+  app.get("/api/admin/settings", requireAuth, async (req, res) => {
+    try {
+      const settings = await storage.getSiteSettings();
+      if (!settings) {
+        return res.status(404).json({ error: "Site settings not found" });
+      }
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching settings:", error);
+      res.status(500).json({ error: "Failed to fetch settings" });
+    }
+  });
+
+  app.patch("/api/admin/settings/:id", requireAuth, async (req, res) => {
+    try {
+      const validation = insertSiteSettingsSchema.partial().safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          error: fromZodError(validation.error).message 
+        });
+      }
+
+      const settings = await storage.updateSiteSettings(req.params.id, validation.data);
+      if (!settings) {
+        return res.status(404).json({ error: "Settings not found" });
+      }
+      res.json(settings);
+    } catch (error) {
+      console.error("Error updating settings:", error);
+      res.status(500).json({ error: "Failed to update settings" });
+    }
+  });
+
+  // Admin password update endpoint
+  app.post("/api/admin/change-password", requireAuth, async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ error: "Current and new passwords are required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ error: "New password must be at least 6 characters" });
+      }
+
+      const user = await storage.getUser(req.session.userId!);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const validPassword = await bcrypt.compare(currentPassword, user.password);
+      if (!validPassword) {
+        return res.status(401).json({ error: "Current password is incorrect" });
+      }
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateUserPassword(user.id, hashedPassword);
+
+      res.json({ message: "Password updated successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ error: "Failed to change password" });
     }
   });
 
