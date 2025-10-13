@@ -183,7 +183,13 @@ export default function CollectionsManagement() {
           </h2>
           <p className="text-muted-foreground">Управляйте вашими коллекциями блузок</p>
         </div>
-        <Dialog open={isAddDialogOpen} onOpenChange={(open) => { if (!open) closeAddDialog(); }}>
+        <Dialog open={isAddDialogOpen} onOpenChange={(open) => {
+          if (open) {
+            setIsAddDialogOpen(true);
+          } else {
+            closeAddDialog();
+          }
+        }}>
           <DialogTrigger asChild>
             <Button data-testid="button-add-collection">
               <Plus className="mr-2 h-4 w-4" />
@@ -326,7 +332,11 @@ export default function CollectionsManagement() {
       )}
 
       {/* Edit Dialog */}
-      <Dialog open={isEditDialogOpen} onOpenChange={(open) => { if (!open) closeEditDialog(); }}>
+      <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
+        if (!open) {
+          closeEditDialog();
+        }
+      }}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Редактировать коллекцию</DialogTitle>
