@@ -15,6 +15,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/admin-login" component={AdminLogin} />
+      <Route path="/admin" component={AdminPanel} />
       <Route path="/admin/:rest*" component={AdminPanel} />
       <Route component={NotFound} />
     </Switch>
