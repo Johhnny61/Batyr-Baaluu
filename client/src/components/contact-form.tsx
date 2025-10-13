@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Send, Mail, Phone, MapPin } from 'lucide-react';
+import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -7,11 +8,11 @@ import { Card } from '@/components/ui/card';
 import { useLanguage } from './language-provider';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollAnimation } from './scroll-animation';
+import { apiRequest } from '@/lib/queryClient';
 
 export function ContactForm() {
   const { t } = useLanguage();
   const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -19,23 +20,37 @@ export function ContactForm() {
     message: '',
   });
 
+  const mutation = useMutation({
+    mutationFn: (data: typeof formData) => 
+      apiRequest('/api/contact-requests', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    onSuccess: () => {
+      toast({
+        title: t('Спасибо за обращение!', 'Thank you for contacting us!'),
+        description: t(
+          'Мы свяжемся с вами в ближайшее время.',
+          'We will contact you shortly.'
+        ),
+      });
+      setFormData({ name: '', phone: '', email: '', message: '' });
+    },
+    onError: () => {
+      toast({
+        title: t('Ошибка', 'Error'),
+        description: t(
+          'Не удалось отправить сообщение. Попробуйте позже.',
+          'Failed to send message. Please try again later.'
+        ),
+        variant: 'destructive',
+      });
+    },
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    // TODO: remove mock functionality - implement real API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    toast({
-      title: t('Спасибо за обращение!', 'Thank you for contacting us!'),
-      description: t(
-        'Мы свяжемся с вами в ближайшее время.',
-        'We will contact you shortly.'
-      ),
-    });
-
-    setFormData({ name: '', phone: '', email: '', message: '' });
-    setIsSubmitting(false);
+    mutation.mutate(formData);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -194,10 +209,10 @@ export function ContactForm() {
                     type="submit"
                     size="lg"
                     className="w-full gradient-primary text-lg h-14 group"
-                    disabled={isSubmitting}
+                    disabled={mutation.isPending}
                     data-testid="button-submit-contact"
                   >
-                    {isSubmitting ? (
+                    {mutation.isPending ? (
                       <>
                         <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent mr-2" />
                         {t('Отправка...', 'Sending...')}
