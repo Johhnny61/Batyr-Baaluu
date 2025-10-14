@@ -28,7 +28,9 @@
 1. **Frontend (статические файлы)**
    - Собирается через `@vercel/static-build` → `dist/public`
    - Обслуживается напрямую через Vercel CDN (НЕ через Express)
-   - Маршрут: `/(.*) → /$1` (все не-API запросы)
+   - Маршруты:
+     - Статические файлы (js, css, картинки) → `/$1` (прямой доступ)
+     - Все остальное → `/index.html` (fallback для client-side routing)
 
 2. **Backend (API serverless функция)**
    - Serverless функция в `/api/index.ts`
