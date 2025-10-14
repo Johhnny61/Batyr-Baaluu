@@ -8,7 +8,11 @@
 1. ✅ Изменена структура `server/index.ts` - теперь экспортирует `createApp()` для Vercel
 2. ✅ Создан правильный serverless entry point `api/index.ts`  
 3. ✅ Настроен `vercel.json` с `includeFiles` для включения всех необходимых файлов
-4. ✅ Express sessions работают с PostgreSQL в serverless окружении
+4. ✅ **Исправлены все ESM импорты** - добавлено расширение `.js` во все относительные импорты
+   - `from "./routes"` → `from "./routes.js"`
+   - `from "./storage"` → `from "./storage.js"`
+   - И все остальные в папке `server/`
+5. ✅ Express sessions работают с PostgreSQL в serverless окружении
 
 ## 🚀 Шаги для деплоя
 
@@ -105,6 +109,11 @@ PRIVATE_OBJECT_DIR=путь-к-приватным-файлам
 - Все API routes должны быть в `/api/*`
 - Проверьте логи в Vercel Dashboard
 - Убедитесь что `api/index.ts` скомпилирован
+
+### "Cannot find module" для локальных файлов
+- В ESM модулях TypeScript требуется расширение `.js` в импортах
+- Измените `from "./file"` на `from "./file.js"`
+- Это обязательно для Vercel serverless функций
 
 ## 📝 Файлы конфигурации
 

@@ -8,6 +8,7 @@ Batyr is a premium blouse manufacturing website featuring a bilingual (Russian/E
   - Modified `server/index.ts` to export `createApp()` function for Vercel
   - Created `api/index.ts` serverless handler that imports and initializes Express app
   - Configured `vercel.json` with `includeFiles: ["server/**", "shared/**"]` to bundle all dependencies
+  - **Fixed all ESM imports** - added `.js` extension to all relative imports (required for Vercel)
   - Express sessions work with PostgreSQL in serverless environment
   - See `VERCEL_DEPLOYMENT.md` for complete deployment instructions
 - **Dynamic Company Name**: All instances of "BATYR" throughout the site now use settings.companyName from the database

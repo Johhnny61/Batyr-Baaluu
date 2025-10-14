@@ -1,10 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import bcrypt from "bcryptjs";
-import { storage } from "./storage";
-import { db } from "./db";
-import { requireAuth } from "./middleware/auth";
-import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { storage } from "./storage.js";
+import { db } from "./db.js";
+import { requireAuth } from "./middleware/auth.js";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage.js";
 import multer from "multer";
 import { randomUUID } from "crypto";
 import { 

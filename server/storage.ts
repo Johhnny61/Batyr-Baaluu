@@ -30,7 +30,7 @@ import {
   siteSettings,
   siteContent
 } from "@shared/schema";
-import { db } from "./db";
+import { db } from "./db.js";
 import { eq, desc, asc } from "drizzle-orm";
 
 export interface IStorage {
