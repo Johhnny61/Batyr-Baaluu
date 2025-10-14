@@ -29,7 +29,7 @@ import {
   workSteps,
   siteSettings,
   siteContent
-} from "@shared/schema";
+} from "../shared/schema.js";
 import { db } from "./db.js";
 import { eq, desc, asc } from "drizzle-orm";
 

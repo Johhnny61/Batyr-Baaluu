@@ -12,7 +12,10 @@
    - `from "./routes"` → `from "./routes.js"`
    - `from "./storage"` → `from "./storage.js"`
    - И все остальные в папке `server/`
-5. ✅ Express sessions работают с PostgreSQL в serverless окружении
+5. ✅ **Заменены TypeScript path aliases на относительные пути** в server файлах
+   - `from "@shared/schema"` → `from "../shared/schema.js"`
+   - Vercel не поддерживает path aliases в serverless окружении
+6. ✅ Express sessions работают с PostgreSQL в serverless окружении
 
 ## 🚀 Шаги для деплоя
 
@@ -114,6 +117,12 @@ PRIVATE_OBJECT_DIR=путь-к-приватным-файлам
 - В ESM модулях TypeScript требуется расширение `.js` в импортах
 - Измените `from "./file"` на `from "./file.js"`
 - Это обязательно для Vercel serverless функций
+
+### "Cannot find package '@shared/schema'" или другие path aliases
+- Vercel не поддерживает TypeScript path aliases в serverless функциях
+- Замените алиасы на относительные пути:
+  - `from "@shared/schema"` → `from "../shared/schema.js"`
+  - `from "@/lib/utils"` → `from "../../lib/utils.js"`
 
 ## 📝 Файлы конфигурации
 
