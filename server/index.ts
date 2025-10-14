@@ -9,6 +9,11 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Trust proxy for Vercel/production (required for secure cookies to work behind reverse proxy)
+if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
+  app.set("trust proxy", 1);
+}
+
 // Session configuration
 const PgSession = connectPgSimple(session);
 app.use(

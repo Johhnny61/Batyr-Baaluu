@@ -19,7 +19,10 @@
    - Вынесены `log()` и `serveStatic()` из `vite.ts` в отдельные файлы
    - `setupVite()` импортируется динамически только в dev окружении
    - В production vite.config.ts не загружается
-7. ✅ Express sessions работают с PostgreSQL в serverless окружении
+7. ✅ **Исправлена работа сессий на Vercel**
+   - Добавлено `app.set("trust proxy", 1)` для работы за reverse proxy
+   - Это позволяет secure cookies работать на HTTPS через Vercel
+8. ✅ Express sessions работают с PostgreSQL в serverless окружении
 
 ## 📁 Важная информация о структуре файлов
 
