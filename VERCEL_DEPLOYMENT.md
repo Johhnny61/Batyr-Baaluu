@@ -1,12 +1,14 @@
-# Деплой на Vercel
+# Деплой на Vercel - Исправлено! ✅
 
-## 📋 Что было сделано
+## 📋 Что было исправлено
 
-Проект настроен для деплоя на Vercel с поддержкой:
-- ✅ Express API как serverless функции
-- ✅ PostgreSQL сессии (совместимо с serverless)
-- ✅ Vite frontend
-- ✅ TypeScript
+Проблема: `Cannot find module '/var/task/server/routes'`
+
+**Решение:**
+1. ✅ Изменена структура `server/index.ts` - теперь экспортирует `createApp()` для Vercel
+2. ✅ Создан правильный serverless entry point `api/index.ts`  
+3. ✅ Настроен `vercel.json` с `includeFiles` для включения всех необходимых файлов
+4. ✅ Express sessions работают с PostgreSQL в serverless окружении
 
 ## 🚀 Шаги для деплоя
 
@@ -109,21 +111,44 @@ PRIVATE_OBJECT_DIR=путь-к-приватным-файлам
 ### `vercel.json`
 ```json
 {
-  "buildCommand": "vite build",
-  "outputDirectory": "dist/public",
-  "installCommand": "npm install",
-  "framework": null,
-  "rewrites": [
+  "version": 2,
+  "builds": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/index"
+      "src": "api/index.ts",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": ["server/**", "shared/**"]
+      }
+    },
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist/public"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.ts"
     }
   ]
 }
 ```
 
+**Важно:** Параметр `includeFiles` гарантирует, что все файлы из `server/` и `shared/` будут включены в serverless функцию.
+
 ### `api/index.ts`
-Serverless entry point для Express приложения. Экспортирует handler совместимый с Vercel Functions.
+Serverless entry point который:
+1. Импортирует `createApp()` из `server/index.ts`
+2. Инициализирует Express app один раз
+3. Переиспользует инстанс между вызовами (для производительности)
+
+### `server/index.ts`
+Теперь экспортирует:
+- `createApp()` - для Vercel serverless
+- Локально запускает сервер если `!process.env.VERCEL`
 
 ## 🔗 Полезные ссылки
 
