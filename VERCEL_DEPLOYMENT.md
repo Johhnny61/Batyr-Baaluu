@@ -1,0 +1,136 @@
+# Деплой на Vercel
+
+## 📋 Что было сделано
+
+Проект настроен для деплоя на Vercel с поддержкой:
+- ✅ Express API как serverless функции
+- ✅ PostgreSQL сессии (совместимо с serverless)
+- ✅ Vite frontend
+- ✅ TypeScript
+
+## 🚀 Шаги для деплоя
+
+### 1. Подготовка базы данных
+
+Ваша база данных **Neon PostgreSQL** уже настроена. Скопируйте `DATABASE_URL` из текущих environment variables.
+
+### 2. Деплой на Vercel
+
+#### Вариант А: Через GitHub (рекомендуется)
+
+1. **Загрузите код на GitHub:**
+   ```bash
+   git init
+   git add .
+   git commit -m "Ready for Vercel deployment"
+   git remote add origin https://github.com/ваш-username/ваш-репо.git
+   git push -u origin main
+   ```
+
+2. **Импортируйте проект в Vercel:**
+   - Зайдите на [vercel.com/new](https://vercel.com/new)
+   - Нажмите "Import Project"
+   - Выберите ваш GitHub репозиторий
+   - Framework: **Other** (мы используем custom конфигурацию)
+
+#### Вариант Б: Через Vercel CLI
+
+```bash
+npm install -g vercel
+vercel login
+vercel
+```
+
+### 3. Настройка Environment Variables в Vercel
+
+В настройках проекта Vercel добавьте следующие переменные:
+
+```bash
+# Database
+DATABASE_URL=postgresql://user:password@host:5432/database
+
+# Session
+SESSION_SECRET=ваш-секретный-ключ-минимум-32-символа
+
+# Object Storage (если используете)
+DEFAULT_OBJECT_STORAGE_BUCKET_ID=ваш-bucket-id
+PUBLIC_OBJECT_SEARCH_PATHS=путь-к-публичным-файлам
+PRIVATE_OBJECT_DIR=путь-к-приватным-файлам
+```
+
+**Важно:** Скопируйте значения из текущих environment variables на Replit!
+
+### 4. Финальная настройка
+
+После первого деплоя:
+- Проверьте логи в Vercel Dashboard
+- Откройте ваш сайт (`your-app.vercel.app`)
+- Протестируйте вход в админ-панель
+
+## ⚠️ Важные замечания
+
+### Сессии в Serverless
+- ✅ Используем `connect-pg-simple` для хранения сессий в PostgreSQL
+- ✅ Сессии сохраняются между serverless вызовами
+- ✅ Cookies настроены для HTTPS (обязательно на Vercel)
+
+### Database Connection
+- Neon PostgreSQL совместим с Vercel
+- WebSocket поддержка работает
+- Connection pooling уже настроен
+
+### Object Storage
+Если используете Replit Object Storage:
+1. Файлы доступны только из Replit окружения
+2. Для production используйте:
+   - **Vercel Blob Storage**
+   - **AWS S3**
+   - **Cloudinary**
+   - **Google Cloud Storage**
+
+## 🐛 Troubleshooting
+
+### "Module not found" ошибка
+- Убедитесь что все зависимости в `dependencies` (не `devDependencies`)
+- Перезапустите деплой
+
+### "Session not persisting"
+- Проверьте `DATABASE_URL` в environment variables
+- Убедитесь что `SESSION_SECRET` установлен
+- Проверьте что cookies работают (HTTPS обязателен)
+
+### "API routes not working"
+- Все API routes должны быть в `/api/*`
+- Проверьте логи в Vercel Dashboard
+- Убедитесь что `api/index.ts` скомпилирован
+
+## 📝 Файлы конфигурации
+
+### `vercel.json`
+```json
+{
+  "buildCommand": "vite build",
+  "outputDirectory": "dist/public",
+  "installCommand": "npm install",
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}
+```
+
+### `api/index.ts`
+Serverless entry point для Express приложения. Экспортирует handler совместимый с Vercel Functions.
+
+## 🔗 Полезные ссылки
+
+- [Vercel Express Docs](https://vercel.com/docs/frameworks/backend/express)
+- [Neon + Vercel Guide](https://neon.tech/docs/guides/vercel)
+- [Vercel Environment Variables](https://vercel.com/docs/concepts/projects/environment-variables)
+
+---
+
+**Готово!** После настройки ваш сайт будет доступен на `https://your-app.vercel.app` 🎉

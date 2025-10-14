@@ -3,7 +3,6 @@ import { ScrollAnimation } from './scroll-animation';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteContent, SiteSettings } from '@shared/schema';
 import { getContent, getTextStyle, getSectionStyle, getSectionOverlay, hasCustomBackground } from '@/lib/contentHelpers';
-import productionImage from '@assets/stock_images/modern_textile_facto_c0bf5f0d.jpg';
 
 export function Production() {
   const { t, language } = useLanguage();
@@ -61,9 +60,9 @@ export function Production() {
           {/* Image */}
           <ScrollAnimation animation="fade-right">
             <div className="relative group order-2 lg:order-1">
-              <div className="aspect-[4/3] rounded-lg overflow-hidden">
+              <div className="aspect-[4/3] rounded-lg overflow-hidden bg-muted">
                 <img
-                  src={productionImage}
+                  src="https://images.unsplash.com/photo-1623244307039-b47a8dd0e1e8?w=800&q=80"
                   alt={`${settings?.companyName || 'Batyr'} Production`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
