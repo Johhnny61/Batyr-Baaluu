@@ -94,7 +94,7 @@ export function Production() {
                   {content ||
                     t(
                       `Швейная фабрика ${settings?.companyName || "Batyr"} оснащена современным оборудованием и укомплектована опытными специалистами. Мы специализируемся на пошиве премиальных блузок с безупречным качеством исполнения.`,
-                      `${settings?.companyName || "Batyr"} sewing factory is equipped with modern equipment and staffed with experienced specialists. We specialize in sewing premium blouses with impeccable quality.`,
+                      `${settings?.companyName || "Batyr"} sewing factory is equipped with modern equipment and staffed with experienced specialists. We specialize in sewing premium blouses with impeccable quality`,
                     )}
                 </p>
               </div>
