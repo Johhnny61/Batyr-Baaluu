@@ -21,6 +21,13 @@
    - В production vite.config.ts не загружается
 7. ✅ Express sessions работают с PostgreSQL в serverless окружении
 
+## 📁 Важная информация о структуре файлов
+
+- Frontend собирается в `dist/public` (команда `npm run build` выполняет `vite build`)
+- `server/serve-static.ts` отдает статические файлы из `dist/public`
+- В `vercel.json` указан `buildCommand: "npm run build"` для автоматической сборки
+- Статические файлы включены в деплой через `includeFiles: ["dist/public/**"]`
+
 ## 🚀 Шаги для деплоя
 
 ### 1. Подготовка базы данных
