@@ -2,7 +2,8 @@ import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import { registerRoutes } from "./routes.js";
-import { setupVite, serveStatic, log } from "./vite.js";
+import { log } from "./utils.js";
+import { serveStatic } from "./serve-static.js";
 
 const app = express();
 app.use(express.json());
@@ -99,6 +100,7 @@ if (!process.env.VERCEL && process.env.NODE_ENV !== "production") {
 
     // setup vite in development
     if (app.get("env") === "development") {
+      const { setupVite } = await import("./vite.js");
       await setupVite(app, server);
     }
 

@@ -15,7 +15,11 @@
 5. ✅ **Заменены TypeScript path aliases на относительные пути** в server файлах
    - `from "@shared/schema"` → `from "../shared/schema.js"`
    - Vercel не поддерживает path aliases в serverless окружении
-6. ✅ Express sessions работают с PostgreSQL в serverless окружении
+6. ✅ **Изолировали Vite-зависимости от production кода**
+   - Вынесены `log()` и `serveStatic()` из `vite.ts` в отдельные файлы
+   - `setupVite()` импортируется динамически только в dev окружении
+   - В production vite.config.ts не загружается
+7. ✅ Express sessions работают с PostgreSQL в serverless окружении
 
 ## 🚀 Шаги для деплоя
 
