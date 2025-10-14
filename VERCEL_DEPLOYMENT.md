@@ -23,10 +23,23 @@
 
 ## 📁 Важная информация о структуре файлов
 
-- Frontend собирается в `dist/public` (команда `npm run build` выполняет `vite build`)
-- `server/serve-static.ts` отдает статические файлы из `dist/public`
-- В `vercel.json` указан `buildCommand: "npm run build"` для автоматической сборки
-- Статические файлы включены в деплой через `includeFiles: ["dist/public/**"]`
+### Архитектура деплоя на Vercel:
+
+1. **Frontend (статические файлы)**
+   - Собирается через `@vercel/static-build` → `dist/public`
+   - Обслуживается напрямую через Vercel CDN (НЕ через Express)
+   - Маршрут: `/(.*) → /$1` (все не-API запросы)
+
+2. **Backend (API serverless функция)**
+   - Serverless функция в `/api/index.ts`
+   - Импортирует `createApp()` из `server/index.ts`
+   - Маршрут: `/api/(.*) → /api/index.ts`
+   - НЕ служит статические файлы (это делает Vercel CDN)
+
+3. **Локальная разработка**
+   - `npm run dev` - запускает Vite dev server с HMR
+   - Frontend и backend на одном порту (5000)
+   - `server/vite.ts` обслуживает frontend в dev режиме
 
 ## 🚀 Шаги для деплоя
 

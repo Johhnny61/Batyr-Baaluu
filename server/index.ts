@@ -77,8 +77,9 @@ export async function createApp() {
     res.status(status).json({ message });
   });
 
-  // In production/Vercel, serve static files
-  if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+  // On Vercel, static files are served separately by Vercel CDN
+  // Only serve static in non-Vercel production environments
+  if (!process.env.VERCEL && process.env.NODE_ENV === "production") {
     serveStatic(app);
   }
 

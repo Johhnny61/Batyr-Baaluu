@@ -10,8 +10,8 @@ Batyr is a premium blouse manufacturing website featuring a bilingual (Russian/E
   - **Fixed all ESM imports** - added `.js` extension to all relative imports (required for Vercel)
   - **Replaced path aliases** - changed `@shared/schema` to `../shared/schema.js` in server files
   - **Isolated Vite from production** - vite.config.ts only loads in dev, not in Vercel serverless
-  - **Fixed static files path** - `serve-static.ts` now correctly uses `dist/public`
-  - Configured `vercel.json` with `buildCommand` and `includeFiles` for complete deployment
+  - **Fixed static files serving** - on Vercel, static files served via CDN (not Express)
+  - **Architecture**: Frontend via @vercel/static-build, API via @vercel/node serverless
   - Express sessions work with PostgreSQL in serverless environment
   - See `VERCEL_DEPLOYMENT.md` for complete deployment instructions
 - **Dynamic Company Name**: All instances of "BATYR" throughout the site now use settings.companyName from the database
