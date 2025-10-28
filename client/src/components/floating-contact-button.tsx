@@ -70,7 +70,7 @@ export function FloatingContactButton() {
               aria-label={option.label}
               data-testid={`button-contact-${option.testId}`}
             >
-              <Icon className="h-15 w-15" aria-hidden="true" />
+              <Icon className="h-14 w-14" aria-hidden="true" />
             </Button>
           );
         })}
@@ -96,7 +96,7 @@ export function FloatingContactButton() {
         {isOpen ? (
           <X className="h-5 w-5" aria-hidden="true" />
         ) : (
-          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          <MessageCircle className="h-10 w-10" aria-hidden="true" />
         )}
       </Button>
 
