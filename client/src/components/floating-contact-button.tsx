@@ -70,7 +70,7 @@ export function FloatingContactButton() {
               aria-label={option.label}
               data-testid={`button-contact-${option.testId}`}
             >
-              <Icon size={56} className="!h-10 !w-10" aria-hidden="true" />
+              <Icon size={56} className="!h-7 !w-7" aria-hidden="true" />
             </Button>
           );
         })}
