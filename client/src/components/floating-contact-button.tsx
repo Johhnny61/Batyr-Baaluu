@@ -94,7 +94,7 @@ export function FloatingContactButton() {
         data-testid="button-toggle-contacts"
       >
         {isOpen ? (
-          <X className="h-5 w-5" aria-hidden="true" />
+          <X className="h-10 w-10" aria-hidden="true" />
         ) : (
           <MessageCircle className="h-10 w-10" aria-hidden="true" />
         )}
