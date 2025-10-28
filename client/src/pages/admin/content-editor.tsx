@@ -346,8 +346,17 @@ export default function ContentEditor() {
                                       min={0}
                                       max={100}
                                       step={5}
-                                      value={[parseInt(form.watch(`${basePath}.backgroundOpacity`) || '100')]}
-                                      onValueChange={(vals) => form.setValue(`${basePath}.backgroundOpacity`, vals[0].toString())}
+                                      value={[
+                                        parseInt(
+                                          form.watch(`${basePath}.backgroundOpacity`) || '0'
+                                        ),
+                                      ]}
+                                      onValueChange={(vals: number[]) =>
+                                        form.setValue(
+                                          `${basePath}.backgroundOpacity`,
+                                          vals[0].toString()
+                                        )
+                                      }
                                       data-testid={`slider-${element.key}-opacity`}
                                     />
                                   </div>
