@@ -27,10 +27,10 @@ export default function Settings() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/settings'] });
       queryClient.invalidateQueries({ queryKey: ['/api/content/settings'] });
-      toast({ title: 'Settings updated successfully' });
+      toast({ title: 'Настройки успешно обновлены' });
     },
     onError: () => {
-      toast({ title: 'Failed to update settings', variant: 'destructive' });
+      toast({ title: 'Не удалось обновить настройки', variant: 'destructive' });
     },
   });
 
@@ -41,10 +41,10 @@ export default function Settings() {
       return await res.json();
     },
     onSuccess: () => {
-      toast({ title: 'Password changed successfully' });
+      toast({ title: 'Пароль успешно изменён' });
     },
     onError: (error: any) => {
-      toast({ title: error.message || 'Failed to change password', variant: 'destructive' });
+      toast({ title: error.message || 'Не удалось изменить пароль', variant: 'destructive' });
     },
   });
 
@@ -52,9 +52,9 @@ export default function Settings() {
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-3xl font-heading font-bold" data-testid="heading-settings">
-          Settings
+          Настройки
         </h1>
-        <p className="text-muted-foreground">Manage admin credentials, integrations, and contact information</p>
+        <p className="text-muted-foreground">Управление доступом, интеграциями и контактами</p>
       </div>
 
       {isLoading ? (
@@ -66,15 +66,15 @@ export default function Settings() {
           <TabsList>
             <TabsTrigger value="admin" data-testid="tab-admin">
               <Key className="h-4 w-4 mr-2" />
-              Admin Credentials
+              Доступ администратора
             </TabsTrigger>
             <TabsTrigger value="telegram" data-testid="tab-telegram">
               <MessageSquare className="h-4 w-4 mr-2" />
-              Telegram Bot
+              Telegram-бот
             </TabsTrigger>
             <TabsTrigger value="contact" data-testid="tab-contact">
               <Phone className="h-4 w-4 mr-2" />
-              Contact Information
+              Контактная информация
             </TabsTrigger>
           </TabsList>
 
@@ -141,13 +141,13 @@ function AdminCredentialsTab({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Change Admin Password</CardTitle>
-        <CardDescription>Update your admin account password</CardDescription>
+        <CardTitle>Изменить пароль администратора</CardTitle>
+        <CardDescription>Обновите пароль учётной записи администратора</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="currentPassword">Current Password</Label>
+            <Label htmlFor="currentPassword">Текущий пароль</Label>
             <Input
               id="currentPassword"
               type="password"
@@ -159,7 +159,7 @@ function AdminCredentialsTab({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="newPassword">New Password</Label>
+            <Label htmlFor="newPassword">Новый пароль</Label>
             <Input
               id="newPassword"
               type="password"
@@ -171,7 +171,7 @@ function AdminCredentialsTab({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+            <Label htmlFor="confirmPassword">Подтвердите новый пароль</Label>
             <Input
               id="confirmPassword"
               type="password"
@@ -188,12 +188,12 @@ function AdminCredentialsTab({
             {isChanging ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Changing...
+                Изменение...
               </>
             ) : (
               <>
                 <Save className="mr-2 h-4 w-4" />
-                Change Password
+                Изменить пароль
               </>
             )}
           </Button>
@@ -225,15 +225,15 @@ function TelegramBotTab({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Telegram Bot Configuration</CardTitle>
+        <CardTitle>Настройка Telegram-бота</CardTitle>
         <CardDescription>
-          Configure Telegram bot to receive form submissions
+          Настройте Telegram-бота для получения заявок с форм
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="telegramBotToken">Bot Token</Label>
+            <Label htmlFor="telegramBotToken">Токен бота</Label>
             <Input
               id="telegramBotToken"
               type="password"
@@ -243,12 +243,12 @@ function TelegramBotTab({
               data-testid="input-telegram-bot-token"
             />
             <p className="text-xs text-muted-foreground">
-              Get your bot token from @BotFather on Telegram
+              Получите токен у @BotFather в Telegram
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="telegramChatId">Chat ID / Group ID</Label>
+            <Label htmlFor="telegramChatId">Chat ID / ID группы</Label>
             <Input
               id="telegramChatId"
               value={formData.telegramChatId}
@@ -257,7 +257,7 @@ function TelegramBotTab({
               data-testid="input-telegram-chat-id"
             />
             <p className="text-xs text-muted-foreground">
-              Chat ID where notifications will be sent (can be a group or channel ID)
+              Chat ID, куда будут отправляться уведомления (группа или канал)
             </p>
           </div>
 
@@ -265,12 +265,12 @@ function TelegramBotTab({
             {isSaving ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
+                Сохранение...
               </>
             ) : (
               <>
                 <Save className="mr-2 h-4 w-4" />
-                Save Configuration
+                Сохранить настройки
               </>
             )}
           </Button>
@@ -306,15 +306,15 @@ function ContactInformationTab({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Contact Information</CardTitle>
+        <CardTitle>Контактная информация</CardTitle>
         <CardDescription>
-          Manage contact details displayed on the website
+          Управление контактными данными, отображаемыми на сайте
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="companyName">Company Name</Label>
+            <Label htmlFor="companyName">Название компании</Label>
             <Input
               id="companyName"
               value={formData.companyName}
@@ -325,7 +325,7 @@ function ContactInformationTab({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="phoneNumber">Phone Number</Label>
+              <Label htmlFor="phoneNumber">Телефон</Label>
               <Input
                 id="phoneNumber"
                 value={formData.phoneNumber}
@@ -335,7 +335,7 @@ function ContactInformationTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="whatsappNumber">WhatsApp Number</Label>
+              <Label htmlFor="whatsappNumber">WhatsApp</Label>
               <Input
                 id="whatsappNumber"
                 value={formData.whatsappNumber}
@@ -348,7 +348,7 @@ function ContactInformationTab({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="telegramUsername">Telegram Username</Label>
+              <Label htmlFor="telegramUsername">Имя пользователя Telegram</Label>
               <Input
                 id="telegramUsername"
                 value={formData.telegramUsername}
@@ -358,7 +358,7 @@ function ContactInformationTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Электронная почта</Label>
               <Input
                 id="email"
                 type="email"
@@ -371,7 +371,7 @@ function ContactInformationTab({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="address">Address</Label>
+            <Label htmlFor="address">Адрес</Label>
             <Input
               id="address"
               value={formData.address}
@@ -385,12 +385,12 @@ function ContactInformationTab({
             {isSaving ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
+                Сохранение...
               </>
             ) : (
               <>
                 <Save className="mr-2 h-4 w-4" />
-                Save Information
+                Сохранить информацию
               </>
             )}
           </Button>

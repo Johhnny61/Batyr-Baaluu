@@ -46,10 +46,10 @@ export default function ContentManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/content/hero'] });
-      toast({ title: 'Hero section updated' });
+      toast({ title: 'Секция Hero обновлена' });
     },
     onError: () => {
-      toast({ title: 'Failed to update hero section', variant: 'destructive' });
+      toast({ title: 'Не удалось обновить секцию Hero', variant: 'destructive' });
     },
   });
 
@@ -61,10 +61,10 @@ export default function ContentManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/content/about'] });
-      toast({ title: 'About section updated' });
+      toast({ title: 'Секция О нас обновлена' });
     },
     onError: () => {
-      toast({ title: 'Failed to update about section', variant: 'destructive' });
+      toast({ title: 'Не удалось обновить секцию О нас', variant: 'destructive' });
     },
   });
 
@@ -76,10 +76,10 @@ export default function ContentManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/content/why-us'] });
-      toast({ title: 'Item updated' });
+      toast({ title: 'Элемент обновлён' });
     },
     onError: () => {
-      toast({ title: 'Failed to update item', variant: 'destructive' });
+      toast({ title: 'Не удалось обновить элемент', variant: 'destructive' });
     },
   });
 
@@ -90,10 +90,10 @@ export default function ContentManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/content/why-us'] });
-      toast({ title: 'Item deleted' });
+      toast({ title: 'Элемент удалён' });
     },
     onError: () => {
-      toast({ title: 'Failed to delete item', variant: 'destructive' });
+      toast({ title: 'Не удалось удалить элемент', variant: 'destructive' });
     },
   });
 
@@ -105,10 +105,10 @@ export default function ContentManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/content/work-steps'] });
-      toast({ title: 'Step updated' });
+      toast({ title: 'Шаг обновлён' });
     },
     onError: () => {
-      toast({ title: 'Failed to update step', variant: 'destructive' });
+      toast({ title: 'Не удалось обновить шаг', variant: 'destructive' });
     },
   });
 
@@ -119,10 +119,10 @@ export default function ContentManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/content/work-steps'] });
-      toast({ title: 'Step deleted' });
+      toast({ title: 'Шаг удалён' });
     },
     onError: () => {
-      toast({ title: 'Failed to delete step', variant: 'destructive' });
+      toast({ title: 'Не удалось удалить шаг', variant: 'destructive' });
     },
   });
 
@@ -130,17 +130,17 @@ export default function ContentManagement() {
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-3xl font-heading font-bold" data-testid="heading-content-management">
-          Content Management
+          Управление контентом
         </h1>
-        <p className="text-muted-foreground">Manage all website sections</p>
+        <p className="text-muted-foreground">Управление всеми секциями сайта</p>
       </div>
 
       <Tabs defaultValue="hero" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="hero" data-testid="tab-hero">Hero Section</TabsTrigger>
-          <TabsTrigger value="about" data-testid="tab-about">About Section</TabsTrigger>
-          <TabsTrigger value="why-us" data-testid="tab-why-us">Why Us</TabsTrigger>
-          <TabsTrigger value="work-steps" data-testid="tab-work-steps">Work Steps</TabsTrigger>
+          <TabsTrigger value="hero" data-testid="tab-hero">Секция Hero</TabsTrigger>
+          <TabsTrigger value="about" data-testid="tab-about">Секция О нас</TabsTrigger>
+          <TabsTrigger value="why-us" data-testid="tab-why-us">Почему мы</TabsTrigger>
+          <TabsTrigger value="work-steps" data-testid="tab-work-steps">Этапы работ</TabsTrigger>
         </TabsList>
 
         {/* Hero Section Tab */}
@@ -234,17 +234,17 @@ function HeroSectionEditor({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Hero Section</CardTitle>
-        <CardDescription>Edit hero section content and styling</CardDescription>
+        <CardTitle>Секция Hero</CardTitle>
+        <CardDescription>Измените контент и стили секции Hero</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Text Content */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Content</h3>
+            <h3 className="text-lg font-semibold">Контент</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="titleRu">Title (Russian)</Label>
+                <Label htmlFor="titleRu">Заголовок (RU)</Label>
                 <Input
                   id="titleRu"
                   value={formData.titleRu}
@@ -253,7 +253,7 @@ function HeroSectionEditor({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="titleEn">Title (English)</Label>
+                <Label htmlFor="titleEn">Заголовок (EN)</Label>
                 <Input
                   id="titleEn"
                   value={formData.titleEn}
@@ -265,7 +265,7 @@ function HeroSectionEditor({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="subtitleRu">Subtitle (Russian)</Label>
+                <Label htmlFor="subtitleRu">Подзаголовок (RU)</Label>
                 <Textarea
                   id="subtitleRu"
                   value={formData.subtitleRu}
@@ -274,7 +274,7 @@ function HeroSectionEditor({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="subtitleEn">Subtitle (English)</Label>
+                <Label htmlFor="subtitleEn">Подзаголовок (EN)</Label>
                 <Textarea
                   id="subtitleEn"
                   value={formData.subtitleEn}
@@ -287,10 +287,10 @@ function HeroSectionEditor({
 
           {/* Background Settings */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Background</h3>
+            <h3 className="text-lg font-semibold">Фон</h3>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Background Type</Label>
+                <Label>Тип фона</Label>
                 <Select
                   value={formData.backgroundType || 'image'}
                   onValueChange={(value) => setFormData({ ...formData, backgroundType: value })}
@@ -299,16 +299,16 @@ function HeroSectionEditor({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">No Background</SelectItem>
-                    <SelectItem value="color">Solid Color</SelectItem>
-                    <SelectItem value="image">Image</SelectItem>
+                    <SelectItem value="none">Без фона</SelectItem>
+                    <SelectItem value="color">Сплошной цвет</SelectItem>
+                    <SelectItem value="image">Изображение</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {formData.backgroundType === 'color' && (
                 <div className="space-y-2">
-                  <Label>Background Color</Label>
+                  <Label>Цвет фона</Label>
                   <div className="flex gap-4 items-start">
                     <HexColorPicker
                       color={formData.backgroundColor || '#000000'}
@@ -326,7 +326,7 @@ function HeroSectionEditor({
 
               {formData.backgroundType === 'image' && (
                 <div className="space-y-2">
-                  <Label>Background Image</Label>
+                  <Label>Фоновое изображение</Label>
                   <ImageUploader
                     onUploadComplete={handleImageUpload}
                     buttonText="Загрузить изображение"
@@ -339,10 +339,10 @@ function HeroSectionEditor({
 
           {/* Overlay Settings */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Overlay Effects</h3>
+            <h3 className="text-lg font-semibold">Оверлей</h3>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Overlay Color</Label>
+                <Label>Цвет оверлея</Label>
                 <div className="flex gap-4 items-start">
                   <HexColorPicker
                     color={formData.overlayColor || '#000000'}
@@ -359,7 +359,7 @@ function HeroSectionEditor({
 
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <Label>Overlay Opacity</Label>
+                  <Label>Непрозрачность оверлея</Label>
                   <span className="text-sm text-muted-foreground">{formData.overlayOpacity}%</span>
                 </div>
                 <Slider
@@ -373,7 +373,7 @@ function HeroSectionEditor({
 
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <Label>Overlay Blur</Label>
+                  <Label>Размытие оверлея</Label>
                   <span className="text-sm text-muted-foreground">{formData.overlayBlur}px</span>
                 </div>
                 <Slider
@@ -391,12 +391,12 @@ function HeroSectionEditor({
             {isSaving ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
+                Сохранение...
               </>
             ) : (
               <>
                 <Save className="mr-2 h-4 w-4" />
-                Save Changes
+                Сохранить изменения
               </>
             )}
           </Button>
@@ -425,14 +425,14 @@ function AboutSectionEditor({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>About Section</CardTitle>
-        <CardDescription>Edit about section content</CardDescription>
+        <CardTitle>Секция О нас</CardTitle>
+        <CardDescription>Измените контент секции О нас</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="aboutTitleRu">Title (Russian)</Label>
+              <Label htmlFor="aboutTitleRu">Заголовок (RU)</Label>
               <Input
                 id="aboutTitleRu"
                 value={formData.titleRu}
@@ -441,7 +441,7 @@ function AboutSectionEditor({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="aboutTitleEn">Title (English)</Label>
+              <Label htmlFor="aboutTitleEn">Заголовок (EN)</Label>
               <Input
                 id="aboutTitleEn"
                 value={formData.titleEn}
@@ -453,7 +453,7 @@ function AboutSectionEditor({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="aboutContentRu">Content (Russian)</Label>
+              <Label htmlFor="aboutContentRu">Содержимое (RU)</Label>
               <Textarea
                 id="aboutContentRu"
                 value={formData.contentRu}
@@ -463,7 +463,7 @@ function AboutSectionEditor({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="aboutContentEn">Content (English)</Label>
+              <Label htmlFor="aboutContentEn">Содержимое (EN)</Label>
               <Textarea
                 id="aboutContentEn"
                 value={formData.contentEn}
@@ -475,7 +475,7 @@ function AboutSectionEditor({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="aboutImage">Image URL</Label>
+            <Label htmlFor="aboutImage">Ссылка на изображение</Label>
             <Input
               id="aboutImage"
               value={formData.image}
@@ -486,10 +486,10 @@ function AboutSectionEditor({
           </div>
 
           <div className="space-y-4 border-t pt-4">
-            <h3 className="font-semibold">Statistics</h3>
+            <h3 className="font-semibold">Статистика</h3>
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="stat1Value">Stat 1 Value</Label>
+                <Label htmlFor="stat1Value">Значение 1</Label>
                 <Input
                   id="stat1Value"
                   value={formData.stat1Value}
@@ -497,20 +497,20 @@ function AboutSectionEditor({
                   data-testid="input-stat1-value"
                 />
                 <Input
-                  placeholder="Label (RU)"
+                  placeholder="Подпись (RU)"
                   value={formData.stat1LabelRu}
                   onChange={(e) => setFormData({ ...formData, stat1LabelRu: e.target.value })}
                   data-testid="input-stat1-label-ru"
                 />
                 <Input
-                  placeholder="Label (EN)"
+                  placeholder="Подпись (EN)"
                   value={formData.stat1LabelEn}
                   onChange={(e) => setFormData({ ...formData, stat1LabelEn: e.target.value })}
                   data-testid="input-stat1-label-en"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="stat2Value">Stat 2 Value</Label>
+                <Label htmlFor="stat2Value">Значение 2</Label>
                 <Input
                   id="stat2Value"
                   value={formData.stat2Value}
@@ -518,20 +518,20 @@ function AboutSectionEditor({
                   data-testid="input-stat2-value"
                 />
                 <Input
-                  placeholder="Label (RU)"
+                  placeholder="Подпись (RU)"
                   value={formData.stat2LabelRu}
                   onChange={(e) => setFormData({ ...formData, stat2LabelRu: e.target.value })}
                   data-testid="input-stat2-label-ru"
                 />
                 <Input
-                  placeholder="Label (EN)"
+                  placeholder="Подпись (EN)"
                   value={formData.stat2LabelEn}
                   onChange={(e) => setFormData({ ...formData, stat2LabelEn: e.target.value })}
                   data-testid="input-stat2-label-en"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="stat3Value">Stat 3 Value</Label>
+                <Label htmlFor="stat3Value">Значение 3</Label>
                 <Input
                   id="stat3Value"
                   value={formData.stat3Value}
@@ -539,13 +539,13 @@ function AboutSectionEditor({
                   data-testid="input-stat3-value"
                 />
                 <Input
-                  placeholder="Label (RU)"
+                  placeholder="Подпись (RU)"
                   value={formData.stat3LabelRu}
                   onChange={(e) => setFormData({ ...formData, stat3LabelRu: e.target.value })}
                   data-testid="input-stat3-label-ru"
                 />
                 <Input
-                  placeholder="Label (EN)"
+                  placeholder="Подпись (EN)"
                   value={formData.stat3LabelEn}
                   onChange={(e) => setFormData({ ...formData, stat3LabelEn: e.target.value })}
                   data-testid="input-stat3-label-en"
@@ -558,12 +558,12 @@ function AboutSectionEditor({
             {isSaving ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
+                Сохранение...
               </>
             ) : (
               <>
                 <Save className="mr-2 h-4 w-4" />
-                Save Changes
+                Сохранить изменения
               </>
             )}
           </Button>
@@ -610,14 +610,14 @@ function WhyUsItemsEditor({
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Title (Russian)</Label>
+                    <Label>Заголовок (RU)</Label>
                     <Input
                       value={formData.titleRu || ''}
                       onChange={(e) => setFormData({ ...formData, titleRu: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Title (English)</Label>
+                    <Label>Заголовок (EN)</Label>
                     <Input
                       value={formData.titleEn || ''}
                       onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })}
@@ -626,14 +626,14 @@ function WhyUsItemsEditor({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Description (Russian)</Label>
+                    <Label>Описание (RU)</Label>
                     <Textarea
                       value={formData.descriptionRu || ''}
                       onChange={(e) => setFormData({ ...formData, descriptionRu: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Description (English)</Label>
+                    <Label>Описание (EN)</Label>
                     <Textarea
                       value={formData.descriptionEn || ''}
                       onChange={(e) => setFormData({ ...formData, descriptionEn: e.target.value })}
@@ -641,7 +641,7 @@ function WhyUsItemsEditor({
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Icon (Lucide icon name)</Label>
+                  <Label>Иконка (имя иконки Lucide)</Label>
                   <Input
                     value={formData.icon || ''}
                     onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
@@ -651,10 +651,10 @@ function WhyUsItemsEditor({
                 <div className="flex gap-2">
                   <Button onClick={handleSave} disabled={isUpdating}>
                     {isUpdating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                    Save
+                    Сохранить
                   </Button>
                   <Button variant="outline" onClick={() => setEditingId(null)}>
-                    Cancel
+                    Отмена
                   </Button>
                 </div>
               </div>
@@ -663,11 +663,11 @@ function WhyUsItemsEditor({
                 <div>
                   <h3 className="font-semibold">{item.titleEn} / {item.titleRu}</h3>
                   <p className="text-sm text-muted-foreground">{item.descriptionEn}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Icon: {item.icon}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Иконка: {item.icon}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={() => handleEdit(item)}>
-                    Edit
+                    Редактировать
                   </Button>
                   <Button
                     variant="destructive"
@@ -777,11 +777,11 @@ function WorkStepsEditor({
                 <div>
                   <h3 className="font-semibold">Step {parseInt(step.orderIndex) + 1}: {step.titleEn} / {step.titleRu}</h3>
                   <p className="text-sm text-muted-foreground">{step.descriptionEn}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Icon: {step.icon}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Иконка: {step.icon}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={() => handleEdit(step)}>
-                    Edit
+                    Редактировать
                   </Button>
                   <Button
                     variant="destructive"

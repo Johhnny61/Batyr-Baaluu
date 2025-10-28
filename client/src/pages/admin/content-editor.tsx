@@ -267,12 +267,14 @@ export default function ContentEditor() {
                             <div className="flex gap-2">
                               <Input
                                 type="color"
-                                {...form.register(`${basePath}.textColor`)}
+                                value={form.watch(`${basePath}.textColor`) || '#000000'}
+                                onChange={(e) => form.setValue(`${basePath}.textColor`, e.target.value)}
                                 className="w-20 h-10"
                                 data-testid={`color-${element.key}-text`}
                               />
                               <Input
-                                {...form.register(`${basePath}.textColor`)}
+                                value={form.watch(`${basePath}.textColor`) || '#000000'}
+                                onChange={(e) => form.setValue(`${basePath}.textColor`, e.target.value)}
                                 placeholder="#000000"
                                 data-testid={`input-${element.key}-textcolor`}
                               />
@@ -307,12 +309,14 @@ export default function ContentEditor() {
                                   <div className="flex gap-2">
                                     <Input
                                       type="color"
-                                      {...form.register(`${basePath}.backgroundColor`)}
+                                      value={form.watch(`${basePath}.backgroundColor`) || '#9333EA'}
+                                      onChange={(e) => form.setValue(`${basePath}.backgroundColor`, e.target.value)}
                                       className="w-20 h-10"
                                       data-testid={`color-${element.key}-bg`}
                                     />
                                     <Input
-                                      {...form.register(`${basePath}.backgroundColor`)}
+                                      value={form.watch(`${basePath}.backgroundColor`) || '#9333EA'}
+                                      onChange={(e) => form.setValue(`${basePath}.backgroundColor`, e.target.value)}
                                       placeholder="#9333EA"
                                       data-testid={`input-${element.key}-bgcolor`}
                                     />
