@@ -70,7 +70,7 @@ export function FloatingContactButton() {
               aria-label={option.label}
               data-testid={`button-contact-${option.testId}`}
             >
-              <Icon className="h-14 w-14" aria-hidden="true" />
+              <Icon size={56} className="!h-14 !w-14" aria-hidden="true" />
             </Button>
           );
         })}
@@ -79,7 +79,7 @@ export function FloatingContactButton() {
       {/* Main Toggle Button */}
       <Button
         size="icon"
-        className={`h-20 w-20 rounded-full shadow-2xl transition-all duration-300 ${
+        className={`h-20 w-20 rounded-full shadow-2xl transition-all duration-300 [--icon-size:2.5rem] ${
           isOpen
             ? "bg-destructive hover:bg-destructive/90 rotate-90"
             : "gradient-primary hover:scale-110"
@@ -94,7 +94,7 @@ export function FloatingContactButton() {
         data-testid="button-toggle-contacts"
       >
         {isOpen ? (
-          <X className="h-10 w-10" aria-hidden="true" />
+          <X className="h-6 w-6" aria-hidden="true" />
         ) : (
           <MessageCircle className="h-10 w-10" aria-hidden="true" />
         )}
