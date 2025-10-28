@@ -347,14 +347,14 @@ export default function ContentEditor() {
                                       max={100}
                                       step={5}
                                       value={[
-                                        parseInt(
-                                          form.watch(`${basePath}.backgroundOpacity`) || '0'
+                                        100 - parseInt(
+                                          form.watch(`${basePath}.backgroundOpacity`) || '100'
                                         ),
                                       ]}
                                       onValueChange={(vals: number[]) =>
                                         form.setValue(
                                           `${basePath}.backgroundOpacity`,
-                                          vals[0].toString()
+                                          (100 - vals[0]).toString()
                                         )
                                       }
                                       data-testid={`slider-${element.key}-opacity`}
